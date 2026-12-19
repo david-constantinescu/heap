@@ -9,14 +9,15 @@ SOURCE_NAMES = {"included": "Included", "nix": "Fedora" if system.FEDORA else "N
 class Source:
     """One way of having an app."""
 
-    def __init__(self, kind, installed, installation="system"):
+    def __init__(self, kind, installed, installation="system", removable=True):
         self.kind = kind                  # included, nix or flathub
         self.installed = installed
         self.installation = installation  # where a Flathub app lives: system or user
+        self._removable = removable
 
     @property
     def removable(self):
-        return self.installed and self.kind != "included"
+        return self.installed and self._removable
 
 
 class Installed:
@@ -34,7 +35,7 @@ class Installed:
         result = []
         included = app.id in self.included
         if included:
-            result.append(Source("included", True))
+            result.append(Source("included", True, removable=system.can_remove(app)))
         elif app.nix:
             result.append(Source("nix", app.nix in self.added))
         if app.flathub:

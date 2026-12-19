@@ -286,8 +286,10 @@ class DetailPage(Page):
             note = ("Installing asks for your password and takes a moment." if system.FEDORA else
                     "Installing with Nix asks for your password, rebuilds the system "
                     "and can take a few minutes.")
-        elif source.kind == "included":
+        elif source.kind == "included" and not source.removable:
             note = "This app is part of HeapOS, so it can't be removed here."
+        elif source.kind == "included":
+            note = "This app came with HeapOS. You can remove it and install it again whenever you like."
         if note:
             box.append(widgets.label(note, "caption", "dim-label", wrap=True))
         return source

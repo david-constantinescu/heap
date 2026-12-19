@@ -34,9 +34,13 @@ def install(app, source):
     if source == "nix":
         steps = [Step(helper_argv("install", app.nix), "Installing %s" % app.name, elevated=True)]
     else:
-        argv = flatpak.install_argv(app.flathub)
-        steps = [
-            Step(flatpak.runtime_argv(app.flathub), "Checking %s" % app.name,
+        argv = flatpak.install_argv(app.flathub, app.remote)
+        steps = []
+        if app.remote in flatpak.REMOTES:
+            add = flatpak.remote_argv(app.remote)
+            steps.append(Step(add, "Adding its repository", fallback=as_root(add)))
+        steps += [
+            Step(flatpak.runtime_argv(app.flathub, app.remote), "Checking %s" % app.name,
                  check=flatpak.check_runtime),
             Step(argv, "Downloading %s" % app.name, fallback=as_root(argv)),
         ]
@@ -44,7 +48,7 @@ def install(app, source):
 
 
 def remove(app, source, installation="system"):
-    if source == "nix":
+    if source in ("nix", "included"):
         steps = [Step(helper_argv("remove", app.nix), "Removing %s" % app.name, elevated=True)]
     else:
         argv = flatpak.uninstall_argv(app.flathub, installation)

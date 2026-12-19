@@ -5,6 +5,7 @@ import os
 import subprocess
 
 FEDORA = os.path.exists("/usr/share/heapos/edition")  # which edition of HeapOS this is
+PREINSTALLED = os.environ.get("HEAP_PREINSTALLED", "/etc/heapos/preinstalled.json")
 
 
 class Paths:
@@ -42,6 +43,17 @@ def read_added(paths):
     """nixpkgs attributes the user added, and a problem message if unreadable."""
     value, problem = read_json(paths.packages, [])
     return [item for item in value if isinstance(item, str)], problem
+
+
+def can_remove(app):
+    """Whether an app HeapOS came with can be uninstalled."""
+    if FEDORA:
+        return bool(app.nix)  # here App.nix is the RPM name
+    try:
+        with open(PREINSTALLED, encoding="utf-8") as handle:
+            return app.nix in json.load(handle)
+    except (OSError, ValueError):
+        return False
 
 
 def read_manifest(paths):

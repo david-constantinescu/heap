@@ -43,6 +43,7 @@ let
     catalog);
 in {
   environment.systemPackages = [ store ];
+  environment.etc."heapos/preinstalled.json".source = ./preinstalled.json;   # what the Store may uninstall
 
   environment.etc."xdg/heap/store.json".text = builtins.toJSON {
     inherit included;
