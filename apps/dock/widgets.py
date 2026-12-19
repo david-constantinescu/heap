@@ -265,24 +265,26 @@ def icon_button(icon, label, clicked, *classes):
 
 
 class Hardware(Gtk.MenuButton):
-    """Processor, memory and temperature at a glance; the rest one click away."""
+    """Processor, memory and network speed at a glance; the rest one click away."""
 
     def __init__(self):
         super().__init__(valign=Gtk.Align.CENTER)
         self.add_css_class("hardware")
         box = Gtk.Box(spacing=8)
         self.short = {}
-        for key, icon in (("cpu", "utilities-system-monitor-symbolic"), ("memory", "drive-multidisk-symbolic"),
-                          ("temp", "weather-clear-symbolic")):
+        # the network label is wide enough for "↓999K ↑999K", so the bar never shifts
+        for key, icon, width in (("cpu", "utilities-system-monitor-symbolic", 4),
+                                 ("memory", "drive-multidisk-symbolic", 4), ("net", None, 11)):
             part = Gtk.Box(spacing=4)
-            part.append(Gtk.Image.new_from_icon_name(icon))
-            value = Gtk.Label(width_chars=4, xalign=0)
+            if icon:
+                part.append(Gtk.Image.new_from_icon_name(icon))
+            value = Gtk.Label(width_chars=width, xalign=0)
             value.add_css_class("numeric")
             part.append(value)
             box.append(part)
             self.short[key] = (part, value)
         self.set_child(box)
-        self.set_tooltip_text("Processor, memory, temperature")
+        self.set_tooltip_text("Processor, memory, network download and upload")
         self.update_property([Gtk.AccessibleProperty.LABEL], ["Hardware"])
 
         grid = Gtk.Grid(row_spacing=8, column_spacing=24, margin_top=10, margin_bottom=10,
@@ -318,8 +320,7 @@ class Hardware(Gtk.MenuButton):
         memory, degrees = docklib.memory(), docklib.temperature()
         self.short["cpu"][1].set_label("%d%%" % load)
         self.short["memory"][1].set_label("%d%%" % round(100 * memory["used"] / max(1, memory["total"])))
-        self.short["temp"][0].set_visible(degrees is not None)
-        self.short["temp"][1].set_label("" if degrees is None else "%d\u00b0" % degrees)
+        self.short["net"][1].set_label("\u2193%s \u2191%s" % tuple(map(docklib.rate_text, rate)))
         if self.popover.get_visible() or not self.rows["cpu"][1].get_label():
             size = docklib.size_text
             disk = shutil.disk_usage("/")
