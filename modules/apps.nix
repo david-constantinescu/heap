@@ -1,17 +1,22 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 let
   file = ../local/removed.json;
   removed = if builtins.pathExists file then builtins.fromJSON (builtins.readFile file) else [ ];
-  kept = lib.subtractLists removed (builtins.fromJSON (builtins.readFile ./preinstalled.json));
+  listed = name: builtins.fromJSON (builtins.readFile (./. + "/${name}.json"));
+  shipped = listed "preinstalled" ++ lib.optionals config.heap.extras (listed "extras");
+  kept = lib.subtractLists removed shipped;
 in {
   programs.firefox = { enable = lib.elem "firefox-devedition" kept; package = pkgs.firefox-devedition; };
   xdg.mime.defaultApplications = {
     "text/html" = "firefox-devedition.desktop";
     "x-scheme-handler/http" = "firefox-devedition.desktop";
     "x-scheme-handler/https" = "firefox-devedition.desktop";
-    "application/pdf" = "org.gnome.Papers.desktop";
+    "application/pdf" = [ "org.gnome.Papers.desktop" "firefox-devedition.desktop" ]; # Papers is an extra
   };
-  # open-source stand-ins for the Apple apps (preinstalled.json: Notes, Books, Reminders, Preview, Photos...).
+  # What HeapOS comes with: preinstalled.json, and extras.json when the installer's "Everyday apps" box was ticked.
   # Any of them can be uninstalled in the Store; local/removed.json remembers which.
-  environment.systemPackages = map (name: pkgs.${name}) (lib.filter (name: name != "firefox-devedition") kept);
+  environment.systemPackages = map (name: pkgs.${name}) (lib.filter (name: name != "firefox-devedition") kept)
+    ++ lib.optionals (lib.elem "file-roller" kept) (with pkgs; [ _7zz unar zip unzip zstd ]); # more kinds of archive
+  # what the Store may uninstall
+  environment.etc."heapos/preinstalled.json".text = builtins.toJSON shipped;
 }

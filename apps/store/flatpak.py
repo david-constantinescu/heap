@@ -41,7 +41,8 @@ def updates_argv(installation="system"):
 
 
 # repositories besides Flathub, added the first time one of their apps is installed
-REMOTES = {"artcraft-oci": "https://getartcraft.com/artcraft-oci.flatpakrepo"}
+REMOTES = {"artcraft-oci": "https://getartcraft.com/artcraft-oci.flatpakrepo",
+           "wimpysworld": "https://flatpak.wimpys.world/wimpysworld.flatpakrepo"}
 
 
 def remote_argv(remote):

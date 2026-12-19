@@ -1,5 +1,5 @@
 { config, pkgs, lib, ... }: {
-  imports = [ ./options.nix ./cli.nix ./drivers.nix ./disk.nix ./updates.nix ./region.nix ];
+  imports = [ ./options.nix ./cli.nix ./drivers.nix ./disk.nix ./updates.nix ./region.nix ./speed.nix ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   # heap.keepBuilds = N keeps the newest N system builds instead of deleting by age
@@ -45,5 +45,5 @@
   i18n.defaultLocale = lib.mkDefault config.heap.locale;
   services.xserver.xkb.layout = lib.mkDefault config.heap.keyboard;
   console.useXkbConfig = true;
-  environment.systemPackages = with pkgs; [ git curl rsync htop btop distrobox tmux ffmpeg nodejs python3 uv jq ];
+  environment.systemPackages = with pkgs; [ git curl rsync btop distrobox tmux ffmpeg nodejs python3 uv jq ];
 }

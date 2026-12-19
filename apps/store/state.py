@@ -3,7 +3,7 @@ import flatpak
 import system
 from catalog import App
 
-SOURCE_NAMES = {"included": "Included", "nix": "Fedora" if system.FEDORA else "Nix", "flathub": "Flathub"}
+SOURCE_NAMES = {"included": "Included", "nix": "Fedora" if system.FEDORA else "Nix", "flathub": "Flathub", "web": "Web"}
 
 
 class Source:
@@ -21,7 +21,7 @@ class Source:
 
 
 class Installed:
-    def __init__(self, added=(), manifest=None, flatpaks=None, entries=(), problems=()):
+    def __init__(self, added=(), manifest=None, flatpaks=None, entries=(), problems=(), web=()):
         manifest = manifest or {"included": {}, "added": {}}
         self.added = list(added)
         self.included = manifest["included"]      # catalog id -> package folder
@@ -29,9 +29,12 @@ class Installed:
         self.flatpaks = flatpaks or {}
         self.entries = list(entries)              # every visible system desktop entry
         self.problems = list(problems)
+        self.web = set(web)                       # web apps this person added
 
     def sources(self, app):
         """The sources to offer for an app, the best default first."""
+        if app.web:
+            return [Source("web", app.web in self.web, "user")]
         result = []
         included = app.id in self.included
         if included:
@@ -82,6 +85,10 @@ class Installed:
             app = catalog.by_flathub(app_id) or App(app_id, found["name"], flathub=app_id,
                                                     icon=app_id)
             items.append((app, Source("flathub", True, found.get("installation", "system"))))
+        for key in self.web:
+            app = catalog.get(key)
+            if app and app.web:
+                items.append((app, Source("web", True, "user")))
         return sorted(items, key=lambda item: item[0].name.lower())
 
     def included_entries(self):
@@ -103,4 +110,4 @@ def load(paths, capture=flatpak.capture):
         flatpaks = {}
         problems.append("Couldn't list Flathub apps: %s" % (err.strip() or "unknown error"))
     return Installed(added, system.read_manifest(paths), flatpaks,
-                     system.desktop_entries(paths.apps_dir), problems)
+                     system.desktop_entries(paths.apps_dir), problems, system.web_apps(paths))

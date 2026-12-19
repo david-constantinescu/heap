@@ -491,6 +491,8 @@ class StoreWindow(Adw.ApplicationWindow):
         """A function that starts the app, or None if it has no window to open."""
         if source.kind == "flathub":
             return lambda: self._launch(app.name, ["flatpak", "run", app.flathub])
+        if source.kind == "web":
+            return lambda: self._launch(app.name, ["heap-webapp", app.web])
         entry = self.state.desktop_entry(app, source.kind) if self.state else None
         return (lambda: self.open_entry(entry)) if entry else None
 

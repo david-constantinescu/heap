@@ -17,6 +17,7 @@
   # heap.neverSleep = true;              # never suspend, ignore the lid
   # heap.keepBuilds = 100;               # keep this many system builds (0: delete by age)
   # heap.autoUpdate = false;
+  # heap.extras = true;                  # video player, PDF viewer, clock, camera and so on
   # heap.nonfree = true;                 # drivers and firmware that are not free software
   # heap.nvidia = true;
   # heap.ssh = true;

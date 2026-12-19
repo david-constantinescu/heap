@@ -31,7 +31,9 @@ UPDATE_ALL_KEY = "update-all"
 
 
 def install(app, source):
-    if source == "nix":
+    if source == "web":
+        steps = [Step(["heap-webapp", "--add", app.web], "Adding %s" % app.name)]
+    elif source == "nix":
         steps = [Step(helper_argv("install", app.nix), "Installing %s" % app.name, elevated=True)]
     else:
         argv = flatpak.install_argv(app.flathub, app.remote)
@@ -48,7 +50,9 @@ def install(app, source):
 
 
 def remove(app, source, installation="system"):
-    if source in ("nix", "included"):
+    if source == "web":
+        steps = [Step(["heap-webapp", "--remove", app.web], "Removing %s" % app.name)]
+    elif source in ("nix", "included"):
         steps = [Step(helper_argv("remove", app.nix), "Removing %s" % app.name, elevated=True)]
     else:
         argv = flatpak.uninstall_argv(app.flathub, installation)

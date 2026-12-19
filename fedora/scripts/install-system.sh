@@ -145,6 +145,14 @@ configure_system() {
   if [ "$ssh" = true ]; then in_target systemctl -q enable sshd; else in_target systemctl -q disable sshd || true; fi
   if [ "$auto_update" != true ]; then in_target systemctl -q disable heap-update.timer; fi
 
+  # the live image carries the everyday apps, so that installing needs no network; take them out unless asked for
+  if [ "$config" != heap-server ] && [ "${extras:-false}" != true ]; then
+    say "Leaving out the everyday apps..."
+    # shellcheck disable=SC2046
+    in_target dnf -y -q --disablerepo='*' remove $(cat "$mnt/usr/share/heapos/extras.json" | jq -r '.[]') >/dev/null ||
+      echo "Some everyday apps could not be removed; the Store can remove them."
+  fi
+
   if [ "$nonfree" != true ]; then
     : > "$mnt/etc/heap/no-nonfree"
     in_target dnf -y -q --disablerepo='*' remove broadcom-wl akmod-wl 'kmod-wl*' discord >/dev/null
@@ -155,6 +163,11 @@ configure_system() {
 
   if [ "$config" = heap-server ]; then
     : > "$mnt/etc/heap/server"
+    # a server keeps the ordinary resolver: the ad blocker's parts leave with the desktop
+    rm -f "$mnt/etc/NetworkManager/conf.d/20-heap-dns.conf" "$mnt/etc/tmpfiles.d/heap-dns.conf"
+    in_target systemctl -q unmask systemd-resolved
+    in_target systemctl -q enable systemd-resolved
+    in_target systemctl -q disable heap-adblock.timer || true
     say "Removing the desktop for the server edition..."
     # shellcheck disable=SC2046
     in_target dnf -y -q --disablerepo='*' remove $(cat "$mnt/usr/share/heapos/desktop-packages.txt") >/dev/null

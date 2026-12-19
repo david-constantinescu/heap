@@ -61,7 +61,7 @@ hl.config({
   },
   decoration = {
     rounding = options.rounding or 10, blur = { enabled = options.blur == true, size = 3, passes = 1 },
-    shadow = { enabled = options.shadows ~= false, range = 14, render_power = 3, color = "rgba(00000099)", color_inactive = "rgba(00000044)" },
+    shadow = { enabled = options.shadows == true, range = 14, render_power = 3, color = "rgba(00000099)", color_inactive = "rgba(00000044)" },
   },
   animations = { enabled = options.animations ~= false },
   input = {
@@ -84,7 +84,7 @@ hl.config({
 -- Window animations as on macOS: a window grows in from just under its size while it fades in, and shrinks
 -- slightly as it leaves; the search panel and menus fade in a hair faster; spaces slide.
 -- "animation_speed" (Settings > Windows and Animations) scales every duration: 0.5 is twice as fast.
-local pace = tonumber(options.animation_speed) or 0.75
+local pace = tonumber(options.animation_speed) or 0.5
 local function ms(n) return n * pace end
 hl.curve("mac",       { type = "bezier", points = { { 0.25, 0.1 },  { 0.25, 1 } } })       -- ease, the macOS default
 hl.curve("macOut",    { type = "bezier", points = { { 0.16, 1 },    { 0.3, 1 } } })        -- opening: quick start, soft landing

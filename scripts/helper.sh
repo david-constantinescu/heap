@@ -78,7 +78,9 @@ connect() { # [git@github.com:OWNER/NAME.git]
 }
 
 # The apps HeapOS comes with are not in packages.json: uninstalling one notes it in local/removed.json.
-preinstalled() { jq -e --arg n "$1" 'index($n) != null' "$dir/modules/preinstalled.json" >/dev/null 2>&1; }
+shipped=${HEAP_PREINSTALLED:-/etc/heapos/preinstalled.json}
+[ -r "$shipped" ] || shipped=$dir/modules/preinstalled.json
+preinstalled() { jq -e --arg n "$1" 'index($n) != null' "$shipped" >/dev/null 2>&1; }
 removed=$dir/local/removed.json
 # the filters are jq, not shell
 # shellcheck disable=SC2016

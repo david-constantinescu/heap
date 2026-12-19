@@ -86,7 +86,7 @@ let
     alias_icon com.github.johnfactotum.Foliate books org.gnome.Books
   '';
 in {
-  imports = [ ./peripherals.nix ./nvidia.nix ./launcher.nix ./login.nix ./store.nix ./theme.nix ./welcome.nix ];
+  imports = [ ./peripherals.nix ./nvidia.nix ./launcher.nix ./login.nix ./store.nix ./theme.nix ./welcome.nix ./adblock.nix ./web.nix ];
 
   # The app grid and search, as tidy as a Mac's: tools that Settings or the dock already reach are
   # left out (gvim is not even installed), and two apps go by the names the dock gives them.
@@ -98,7 +98,8 @@ in {
       chmod u+w "$f"
     }
     for id in vim gvim uuctl hp-uiscan hplip nixos-manual nm-connection-editor nwg-displays \
-              blueman-manager org.pulseaudio.pavucontrol; do
+              blueman-manager blueman-adapters org.pulseaudio.pavucontrol gtk3-demo gtk3-icon-browser \
+              gtk3-widget-factory cups appimage-run htop; do
       if entry $id; then sed -i -e '/^NoDisplay=/d' -e 's/^\[Desktop Entry\]$/&\nNoDisplay=true/' "$f"; fi
     done
     # short lower-case app names, the same in the bar, the app grid and search

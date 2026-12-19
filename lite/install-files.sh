@@ -9,7 +9,7 @@ share=$root/usr/share/heapos
 
 mkdir -p "$share/apps" "$share/wallpapers" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/libexec/heapos" \
   "$root/usr/share/icons/hicolor/scalable/apps" "$root/etc/xdg/heap"
-for a in dock launcher settings store theme welcome installer; do
+for a in dock launcher settings store theme webapp welcome installer; do
   rm -rf "${share:?}/apps/$a"
   cp -r "$src/apps/$a" "$share/apps/$a"
 done
@@ -33,6 +33,9 @@ app heap-store store "GSK_RENDERER=cairo"
 app heap-theme theme HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers
 app heap-settings settings HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers HEAP_XKB_RULES=/usr/share/X11/xkb/rules/evdev.lst "GSK_RENDERER=cairo"
 app heap-welcome welcome "GSK_RENDERER=cairo"
+app heap-webapp webapp
+install -m755 "$src/scripts/heap-adblock" "$root/usr/bin/heap-adblock"
+/bin/sh "$src/scripts/firefox-policies.sh" "$root"
 app heap-installer installer "GSK_RENDERER=cairo"
 
 entry() { # id name comment exec icon categories [extra line]

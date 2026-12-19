@@ -207,13 +207,15 @@ class DetailPage(Page):
         group = Adw.PreferencesGroup(title="Details")
         if source:
             names = {"included": "Included with HeapOS", "nix": "Fedora" if system.FEDORA else "Nix (nixpkgs)",
-                     "flathub": "Flathub"}
+                     "flathub": "Flathub", "web": "Website in its own window"}
             group.add(widgets.row("Source", names[source.kind]))
             if source.kind == "flathub":
                 found = win.state.flatpaks.get(app.flathub)
                 if found and found["version"]:
                     group.add(widgets.row("Installed version", found["version"]))
-        if source and source.kind == "flathub" or not app.nix:
+        if app.web:
+            pass
+        elif source and source.kind == "flathub" or not app.nix:
             group.add(widgets.row("App ID", app.flathub or ""))
         else:
             group.add(widgets.row("Package", app.nix))
