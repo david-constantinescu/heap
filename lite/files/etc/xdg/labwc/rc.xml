@@ -37,6 +37,7 @@
     <keybind key="W-S-s"><action name="Execute" command="heap-screenshot area" /></keybind>
     <!-- as Cmd+Q: the whole app; Cmd+W: this window -->
     <keybind key="W-q"><action name="Execute" command="gapplication action org.heapos.Dock quit-app" /></keybind>
+    <keybind key="C-q"><action name="Execute" command="gapplication action org.heapos.Dock quit-app" /></keybind>
     <keybind key="W-w"><action name="Close" /></keybind>
     <keybind key="W-1"><action name="Execute" command="gapplication action org.heapos.Dock open-number 1" /></keybind>
     <keybind key="W-2"><action name="Execute" command="gapplication action org.heapos.Dock open-number 2" /></keybind>
