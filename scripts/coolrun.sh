@@ -27,13 +27,14 @@ hottest() { # whole degrees
 if command -v setsid >/dev/null; then setsid "$@" & else set -m; "$@" & fi
 job=$!
 paused=0
+# Containers first: a stopped build can be holding Podman's lock, and then "podman ps" would hang for good.
 pause_all() {
+  command -v podman >/dev/null && timeout 10 podman ps -q 2>/dev/null | xargs -r timeout 20 podman pause >/dev/null 2>&1
   kill -STOP -- "-$job" 2>/dev/null
-  command -v podman >/dev/null && podman ps -q 2>/dev/null | xargs -r podman pause >/dev/null 2>&1
 }
 resume_all() {
-  command -v podman >/dev/null && podman ps -q 2>/dev/null | xargs -r podman unpause >/dev/null 2>&1
   kill -CONT -- "-$job" 2>/dev/null
+  command -v podman >/dev/null && timeout 10 podman ps -q --filter status=paused 2>/dev/null | xargs -r timeout 20 podman unpause >/dev/null 2>&1
 }
 trap 'resume_all; kill -TERM -- "-$job" 2>/dev/null; exit 130' INT TERM
 
