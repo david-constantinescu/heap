@@ -22,6 +22,8 @@ npm install -g opencode-ai
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # (usbmuxd is started by udev when a phone is plugged in)
+# some package sets bring another login screen along (on ARM, gdm): the HeapOS one takes its place
+systemctl disable gdm >/dev/null 2>&1 || true
 systemctl enable NetworkManager systemd-resolved bluetooth greetd keyd cups avahi-daemon tailscaled \
   fstrim.timer power-profiles-daemon akmods heap-live heap-broadcom-wl heap-wifi-on heap-update.timer \
   heap-flatpaks.timer heap-names.path heap-nvidia.timer mbpfan ydotool
