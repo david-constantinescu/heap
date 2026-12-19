@@ -6,4 +6,6 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 Nice=19
+Restart=on-failure
+RestartSec=120
 ExecStart=/usr/bin/heap-adblock update --if-stale

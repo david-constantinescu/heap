@@ -16,6 +16,8 @@ in {
       Type = "oneshot";
       ExecStart = "${adblock}/bin/heap-adblock update --if-stale";
       Nice = 19;
+      Restart = "on-failure";
+      RestartSec = 120;
     };
   };
   # soon after start-up, then twice a day (it downloads only when the list is a day old)
