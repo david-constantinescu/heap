@@ -10,9 +10,11 @@ install -m755 "$tools/mbpfan" /usr/sbin/mbpfan
 
 # the Broadcom driver, built now for this kernel, so Wi-Fi works from the stick
 kver=$(ls /usr/lib/modules | sort -V | tail -1)
-akmods --force --kernels "$kver" --akmod wl || { cat /var/cache/akmods/wl/*.log; exit 1; }
-depmod "$kver"
-modinfo -k "$kver" wl >/dev/null
+if rpm -q akmod-wl >/dev/null 2>&1; then # Broadcom chips are a PC thing
+  akmods --force --kernels "$kver" --akmod wl || { cat /var/cache/akmods/wl/*.log; exit 1; }
+  depmod "$kver"
+  modinfo -k "$kver" wl >/dev/null
+fi
 
 npm install -g opencode-ai
 

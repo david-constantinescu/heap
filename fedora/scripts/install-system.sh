@@ -184,9 +184,11 @@ install_boot() {
   in_target grub2-mkconfig -o /boot/grub2/grub.cfg >/dev/null 2>&1
   printf 'search --no-floppy --fs-uuid --set=dev %s\nset prefix=($dev)/grub2\nexport $dev\nconfigfile $prefix/grub.cfg\n' \
     "$(blkid -s UUID -o value "$boot_part")" > "$mnt/boot/efi/EFI/fedora/grub.cfg"
-  [ -f "$mnt/boot/efi/EFI/BOOT/BOOTX64.EFI" ] || die "The start-up files are missing."
-  # Macs and most computers also find EFI/BOOT/BOOTX64.EFI by themselves
-  in_target efibootmgr -q -c -d "$disk" -p 1 -l '\EFI\fedora\shimx64.efi' -L HeapOS >/dev/null 2>&1 || true
+  local efiarch=x64 EFIARCH=X64
+  [ "$(uname -m)" != aarch64 ] || { efiarch=aa64; EFIARCH=AA64; }
+  [ -f "$mnt/boot/efi/EFI/BOOT/BOOT$EFIARCH.EFI" ] || die "The start-up files are missing."
+  # Macs and most computers also find EFI/BOOT/BOOT*.EFI by themselves
+  in_target efibootmgr -q -c -d "$disk" -p 1 -l "\\EFI\\fedora\\shim$efiarch.efi" -L HeapOS >/dev/null 2>&1 || true
 }
 
 install_system() {

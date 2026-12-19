@@ -1,7 +1,15 @@
 {
   "control": [
     {
-      "VTOY_DEFAULT_SEARCH_ROOT": "/HeapOS"
+      "VTOY_DEFAULT_SEARCH_ROOT": "/HeapOS/x86_64"
+    },
+    {
+      "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+    }
+  ],
+  "control_aa64": [
+    {
+      "VTOY_DEFAULT_SEARCH_ROOT": "/HeapOS/arm64"
     },
     {
       "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
@@ -23,24 +31,36 @@
   },
   "menu_alias": [
     {
-      "image": "/HeapOS/heapos-nixos-desktop.iso",
+      "image": "/HeapOS/x86_64/heapos-nixos-desktop.iso",
       "alias": "HeapOS Desktop  (NixOS)"
     },
     {
-      "image": "/HeapOS/heapos-nixos-server.iso",
+      "image": "/HeapOS/x86_64/heapos-nixos-server.iso",
       "alias": "HeapOS Server  (NixOS)"
     },
     {
-      "image": "/HeapOS/heapos-fedora-desktop.iso",
+      "image": "/HeapOS/x86_64/heapos-fedora-desktop.iso",
       "alias": "HeapOS Desktop  (Fedora)"
     },
     {
-      "image": "/HeapOS/heapos-fedora-server.iso",
+      "image": "/HeapOS/x86_64/heapos-fedora-server.iso",
       "alias": "HeapOS Server  (Fedora)"
     },
     {
-      "image": "/HeapOS/heapos-lite.iso",
+      "image": "/HeapOS/x86_64/heapos-lite.iso",
       "alias": "HeapOS Lite  (Alpine)"
+    },
+    {
+      "image": "/HeapOS/arm64/heapos-nixos-desktop-arm64.iso",
+      "alias": "HeapOS Desktop  (NixOS, ARM computers and VMs)"
+    },
+    {
+      "image": "/HeapOS/arm64/heapos-fedora-desktop-arm64.iso",
+      "alias": "HeapOS Desktop  (Fedora, ARM computers and VMs)"
+    },
+    {
+      "image": "/HeapOS/arm64/nixos-apple-silicon-installer.iso",
+      "alias": "Apple Silicon M1/M2 Mac: plain NixOS installer (text)"
     }
   ]
 }
