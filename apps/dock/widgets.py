@@ -270,11 +270,14 @@ class Hardware(Gtk.MenuButton):
     def __init__(self):
         super().__init__(valign=Gtk.Align.CENTER)
         self.add_css_class("hardware")
+        # HeapOS's own chip and memory stick: icon themes have neither
+        Gtk.IconTheme.get_for_display(self.get_display()).add_search_path(
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons"))
         box = Gtk.Box(spacing=8)
         self.short = {}
         # the network label is wide enough for "↓999K ↑999K", so the bar never shifts
-        for key, icon, width in (("cpu", "utilities-system-monitor-symbolic", 4),
-                                 ("memory", "drive-multidisk-symbolic", 4), ("net", None, 11)):
+        for key, icon, width in (("cpu", "heap-cpu-symbolic", 4),
+                                 ("memory", "heap-memory-symbolic", 4), ("net", None, 11)):
             part = Gtk.Box(spacing=4)
             if icon:
                 part.append(Gtk.Image.new_from_icon_name(icon))
