@@ -122,6 +122,8 @@ in {
   # Apple keyboards: F1 to F12 are ordinary keys, Fn gives brightness, volume and the rest.
   # (Other laptops choose this in their firmware setup, usually called "Fn lock".)
   boot.extraModprobeConfig = "options hid_apple fnmode=2";
+  # the same on Lenovo laptops, which have the switch in the system: their "Fn lock" on
+  systemd.tmpfiles.rules = [ "w /sys/bus/platform/devices/VPC2004:*/fn_lock - - - - 1" ];
   # Fn + F is full screen: the compositor never sees Fn, so keyd turns the pair into Super + F
   services.keyd = {
     enable = true;
