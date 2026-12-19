@@ -325,6 +325,14 @@ class InstalledPage(Page):
 
         included = Adw.PreferencesGroup(title="Included with HeapOS",
                                         description="These come with the system.")
+        # which of these windows belong to an app that can be uninstalled
+        removable = {}
+        for app_id in win.state.included:
+            app = win.catalog.get(app_id)
+            if app and system.can_remove(app):
+                found = win.state.desktop_entry(app, "included")
+                if found:
+                    removable[found.id] = (app, win.state.sources(app)[0])
         for entry in win.state.included_entries():
             item = widgets.row(entry.name, entry.comment)
             item.set_subtitle_lines(1)
@@ -337,6 +345,10 @@ class InstalledPage(Page):
             item.add_prefix(image)
             item.add_suffix(widgets.badge("Included"))
             item.add_suffix(widgets.button("Open", lambda e=entry: win.open_entry(e)))
+            if entry.id in removable:
+                app, source = removable[entry.id]
+                item.add_suffix(widgets.button("Remove", lambda a=app, s=source: win.confirm_remove(a, s),
+                                               "destructive-action"))
             included.add(item)
         box.append(included)
         return box

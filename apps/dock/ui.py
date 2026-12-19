@@ -13,7 +13,7 @@ from panel import Panel
 from run import Follow, command
 import system
 from switcher import Switcher
-from widgets import Battery, Dots, Marquee, Progress, icon_button
+from widgets import Battery, Dots, Hardware, Marquee, Progress, icon_button
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAME_LENGTH = 14
@@ -260,6 +260,7 @@ class Dock(Adw.Application):
     def close_panels(self):
         """Super pressed again, or the like: whatever the bar has open goes away."""
         self.status.panel.popdown()
+        self.hardware.popover.popdown()
         self.system_menu.popover.popdown()
         self.clock_popover.popdown()
 
@@ -293,6 +294,8 @@ class Dock(Adw.Application):
         stop = icon_button("media-record-symbolic", "Stop recording", self._stop_recording, "recording")
         stop.set_visible(False)
         right.append(stop)
+        self.hardware = Hardware()
+        right.append(self.hardware)
         self.status = Status(stop)
         right.append(self.status)
         right.append(self._clock())

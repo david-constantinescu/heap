@@ -132,6 +132,8 @@ run(m .. " + SHIFT + V", "heap-clipboard")
 run("Print", "heap-screenshot")
 run(m .. " + SHIFT + S", "heap-screenshot area")
 run(m .. " + Q", dock("quit-app")) -- as Cmd+Q: the whole app
+run("CTRL + Q", dock("quit-app")) -- the same, for every app
+-- Ctrl+W is left to the apps: they close their tab or window with it (the terminal is set to in its settings)
 hl.bind(m .. " + W", hl.dsp.window.close()) -- as Cmd+W: this window
 -- Super+1..9: that app on the dock; pressed again, its next window
 for i = 1, 9 do

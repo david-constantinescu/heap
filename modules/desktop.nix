@@ -116,6 +116,7 @@ in {
     { settings."org/gnome/desktop/interface" = { icon-theme = "HeapOS"; clock-format = "12h"; cursor-size = lib.gvariant.mkInt32 18; }; }
     { settings."org/gtk/settings/file-chooser".clock-format = "12h"; }
     { settings."org/gtk/gtk4/settings/file-chooser".clock-format = "12h"; }
+    { settings."org/gnome/Ptyxis/Shortcuts".close-tab = "<ctrl>w"; }   # Ctrl+W closes a tab, as everywhere else
   ];
 
   # Apple keyboards: F1 to F12 are ordinary keys, Fn gives brightness, volume and the rest.

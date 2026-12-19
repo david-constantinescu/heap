@@ -344,7 +344,7 @@ class StoreWindow(Adw.ApplicationWindow):
 
     def confirm_remove(self, app, source):
         text = "It will be removed from this computer. Your own files stay."
-        if source.kind == "nix":
+        if source.kind in ("nix", "included"):
             text += " HeapOS will ask for your password%s." % ("" if system.FEDORA else " and rebuild the system")
         dialog = Adw.AlertDialog(heading="Remove %s?" % app.name, body=text)
         dialog.add_response("cancel", "Cancel")
