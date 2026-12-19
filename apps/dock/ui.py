@@ -236,6 +236,16 @@ class Dock(Adw.Application):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda _a, _p, act=run: self.window and act())
             self.add_action(action)
+        action = Gio.SimpleAction.new("open-number", GLib.VariantType.new("i"))
+        action.connect("activate", lambda _a, number: self.open_number(number.get_int32()))
+        self.add_action(action)
+
+    def open_number(self, number):
+        """Super+1, 2, 3...: that name on the bar. Again goes through the app's windows."""
+        self.refresh()
+        app_id = docklib.numbered(self.shown or [], number)
+        if app_id:
+            self.open_app(app_id)
 
     def quit_app(self):
         """Super+Q, as Cmd+Q: every window of the app in use closes, not just the one."""

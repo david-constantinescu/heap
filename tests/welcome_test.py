@@ -148,7 +148,9 @@ class Shortcuts(unittest.TestCase):
         self.assertEqual(switcher, {("Tab",), ("Shift", "Tab"), ("`",)})
         listed = set(self.listed())
         same_as_space = ("Super", "A")
-        described = {("Fn", "F1 to F12"), ("Alt", "Tab"), ("Alt", "`")}
+        # Super+1..9 are bound in a loop
+        self.assertIn('run(m .. " + " .. i, dock("open-number " .. i))', self.lua)
+        described = {("Fn", "F1 to F12"), ("Alt", "Tab"), ("Alt", "`"), ("Super", "1 to 9")}
         self.assertEqual(bound - {same_as_space}, listed - described)
         self.assertIn(same_as_space, bound)
         self.assertIn('"ALT + F4"', self.lua)

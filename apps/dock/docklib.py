@@ -155,6 +155,11 @@ def dock_items(groups, seen):
     return list(seen)
 
 
+def numbered(items, number):
+    """The app at place 1, 2, 3... on the bar, or None when there is none there."""
+    return items[number - 1] if 1 <= number <= len(items) else None
+
+
 def dots(windows):
     return min(len(windows), 4)
 

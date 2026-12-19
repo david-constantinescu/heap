@@ -133,6 +133,10 @@ run("Print", "heap-screenshot")
 run(m .. " + SHIFT + S", "heap-screenshot area")
 run(m .. " + Q", dock("quit-app")) -- as Cmd+Q: the whole app
 hl.bind(m .. " + W", hl.dsp.window.close()) -- as Cmd+W: this window
+-- Super+1..9: that app on the dock; pressed again, its next window
+for i = 1, 9 do
+  run(m .. " + " .. i, dock("open-number " .. i))
+end
 hl.bind(m .. " + F", hl.dsp.window.fullscreen())
 hl.bind(m .. " + V", hl.dsp.window.float({ action = "toggle" }))
 -- switching apps as on a Mac: hold Alt or Super, press Tab, let go. ` cycles one app's windows
