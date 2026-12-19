@@ -170,6 +170,7 @@ case "$action" in
   connect)
     connect "${2:-}" ;;
   rebuild)
+    [ -e "$dir/local/configuration.nix" ] || cp "$dir/lib/local-configuration.nix" "$dir/local/configuration.nix"
     apply || exit 1
     commit "Rebuild" ;;
   rollback)

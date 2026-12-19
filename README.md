@@ -61,7 +61,7 @@ A text installer is on Ctrl+Alt+F2: `heap-install`.
 ### Install and set up over SSH
 
 The stick runs an SSH server and shows up as `heap-installer.local`. The public keys in `installer/authorized_keys`
-(put yours there before building) log in as the live user (`live` on Fedora, `nixos` on NixOS) with no password:
+(put yours there before building; never publish an image with a key in it) log in as the live user (`live` on Fedora, `nixos` on NixOS) with no password:
 
     ssh live@heap-installer.local
     sudo heap-install          # asks for what is missing, or give every option: heap-install --help

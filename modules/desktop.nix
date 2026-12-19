@@ -200,6 +200,9 @@ in {
   environment.etc."xdg/hypr/hyprland.lua".source = ../desktop/hyprland.lua;
   environment.etc."xdg/hypr/hypridle.conf".source = ../desktop/hypridle.conf;
   environment.etc."xdg/hypr/hyprlock.conf".source = ../desktop/hyprlock.conf;
+  # a starter file for personal desktop settings, copied once and never overwritten
+  environment.etc."xdg/heap/hyprland-user.lua".source = ../desktop/hyprland-user.lua;
+  systemd.user.tmpfiles.rules = [ "C %h/.config/heap/hyprland.lua 0644 - - - /etc/xdg/heap/hyprland-user.lua" ];
   environment.systemPackages = [ power screenshot clipboard apps super dock icons pkgs.yaru-theme ] ++ (with pkgs; [
     nwg-drawer gtk3 fuzzel mako swaybg swayosd hypridle
     brightnessctl playerctl hyprsunset hyprpicker wf-recorder networkmanagerapplet pavucontrol udiskie cliphist wl-clipboard

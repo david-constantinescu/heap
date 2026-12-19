@@ -299,7 +299,7 @@ let m = builtins.fromJSON (builtins.readFile ./machine.json); in {
   imports = [ ./hardware-scan.nix ];
   # What was chosen for this computer.
   heap.disk = lib.mkForce m.disk;
-  heap.autoLogin = lib.mkForce (m.autoLogin or false);
+  heap.autoLogin = lib.mkOverride 900 (m.autoLogin or false);
   # The passphrase of an encrypted disk is typed at start-up: load the keyboard layout early, and
   # for layouts other than US use the text prompt, because the start-up picture may assume US.
   console.earlySetup = lib.mkIf (m.encrypt or false) true;
@@ -585,6 +585,7 @@ install_system() {
   machine_json > "$work/local/machine.json"
   nixos-generate-config --no-filesystems --show-hardware-config > "$work/local/hardware-scan.nix"
   hardware_module > "$work/local/hardware.nix"
+  if [ -f "$work/lib/local-configuration.nix" ]; then cp "$work/lib/local-configuration.nix" "$work/local/configuration.nix"; fi   # the file to edit by hand
   git -C "$work" init -q -b main
   commit_work "Install HeapOS"
 
