@@ -129,7 +129,7 @@ disk_filter='
         contents: ([$all[] | .fstype // empty] | unique),
         heap: any($all[]; (.partlabel // "") | startswith("disk-main-")),
         installer: any($all[];
-          .path == $boot or .label == $iso
+          .path == $boot or .label == $iso or .label == "VTOYEFI"
           or (.fstype == "iso9660" and ((.label // "") | startswith("nixos-")))
           or any(.mountpoints[]?; . == "/iso" or . == "/run/initramfs/live")),
         busy: any($all[]; any(.mountpoints[]?; . != null)),

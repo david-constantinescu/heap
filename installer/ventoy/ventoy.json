@@ -1,0 +1,46 @@
+{
+  "control": [
+    {
+      "VTOY_DEFAULT_SEARCH_ROOT": "/HeapOS"
+    },
+    {
+      "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+    }
+  ],
+  "theme": {
+    "file": "/ventoy/theme/heapos/theme.txt",
+    "gfxmode": "1280x800,1024x768,auto",
+    "display_mode": "GUI",
+    "ventoy_left": "3%",
+    "ventoy_top": "96%",
+    "ventoy_color": "#a0a0a8",
+    "fonts": [
+      "/ventoy/theme/heapos/regular.pf2",
+      "/ventoy/theme/heapos/bold.pf2",
+      "/ventoy/theme/heapos/title.pf2",
+      "/ventoy/theme/heapos/small.pf2"
+    ]
+  },
+  "menu_alias": [
+    {
+      "image": "/HeapOS/heapos-nixos-desktop.iso",
+      "alias": "HeapOS Desktop  (NixOS)"
+    },
+    {
+      "image": "/HeapOS/heapos-nixos-server.iso",
+      "alias": "HeapOS Server  (NixOS)"
+    },
+    {
+      "image": "/HeapOS/heapos-fedora-desktop.iso",
+      "alias": "HeapOS Desktop  (Fedora)"
+    },
+    {
+      "image": "/HeapOS/heapos-fedora-server.iso",
+      "alias": "HeapOS Server  (Fedora)"
+    },
+    {
+      "image": "/HeapOS/heapos-lite.iso",
+      "alias": "HeapOS Lite  (Alpine)"
+    }
+  ]
+}
