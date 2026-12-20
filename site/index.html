@@ -47,7 +47,7 @@ code{background:color-mix(in srgb,var(--blue) 10%,transparent);padding:1px 6px;b
 pre{background:var(--deep);color:#dce6f2;padding:16px 18px;border-radius:12px;overflow:auto;line-height:1.5;position:relative}
 pre code{background:none;padding:0;color:inherit}
 kbd{background:var(--card);border:1px solid var(--rule);border-bottom-width:2px;border-radius:6px;padding:1px 7px}
-.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:52px 0 28px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:48px;align-items:center;padding:56px 0 36px}.hero>.shot{margin:0}.hero>.shot img{width:100%;max-width:none}.hero>.shot figcaption{display:none}
 .hero p.lead{font-size:20px;color:var(--mute);margin:0 0 26px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .desk{border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(8,20,40,.55),0 0 0 1px rgba(255,255,255,.06);background:linear-gradient(160deg,#274a78,#122238 55%,#1b3a63)}
@@ -107,10 +107,7 @@ h2{font-size:24px;margin-top:36px}.desk .win{margin:18px 16px 0;height:170px}.de
 .pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap;margin-right:4px}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.try{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue-d)}.pill.no{background:color-mix(in srgb,#d98a00 18%,transparent);color:#8a5a00}
 @media(prefers-color-scheme:dark){.pill.no{color:#f0b84a}}
-.stack{position:relative;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}.stack .shot{margin:0}.stack .s{align-self:center}.stack .shot img{max-height:none}
-.stack .cc img{width:242px}.stack .cal{grid-column:1}
-@media(max-width:820px){.stack{grid-template-columns:1fr}.stack .cc img{width:320px}}
-.row:nth-child(even) .shot{order:-1}.row .shot{margin:0}.row .shot img{margin:0 auto}.row .shot.calendar img{width:301px}.row .shot.search img,.row .shot.store img{width:100%;max-height:none}.row .shot figcaption{display:none}
+.row:nth-child(even) .shot{order:-1}.row .shot{margin:0}.row .shot img{margin:0 auto}.row .shot.calendar img{width:301px}.row .shot.control-center img{width:250px}.row .shot.search img,.row .shot.store img,.row .shot.fleet img{width:100%}.row .shot figcaption{display:none}
 .strip{display:flex;gap:10px 28px;flex-wrap:wrap;padding:14px 0;border-block:1px solid var(--rule);color:var(--mute);font-size:15px;margin:8px 0 8px}
 .strip b{color:var(--ink)}
 .rows{display:grid;gap:56px;margin:48px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.row:nth-child(even) .vis{order:-1}
@@ -139,7 +136,7 @@ main .cta a,main p a.btn{text-decoration:none}
 <section class="hero"><div><h1>A Linux you set up once and then leave alone</h1>
 <p class="lead">HeapOS is a free Linux distribution: a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a <a href="/docs/lite">Lite edition</a> for old computers. Updates are split into safe and serious, and every serious one can be undone.</p>
 <div class="cta"><a class="btn" href="/download">Get HeapOS</a><a class="btn ghost" href="/docs/install">Read the install guide</a></div></div>
-<div class="stack" aria-label="The HeapOS search, Control Center and calendar"><div class="s"><figure class="shot search"><img src="/img/search.webp?v=1" width="640" height="414" alt="Search answering: make the screen darker" fetchpriority="high" decoding="async"><figcaption></figcaption></figure></div><div class="cc"><figure class="shot control-center"><img src="/img/control-center.webp?v=1" width="355" height="690" alt="The Control Center" fetchpriority="high" decoding="async"><figcaption></figcaption></figure></div></div></section>
+<figure class="shot search"><img src="/img/search.webp?v=1" width="640" height="414" alt="Typing make the screen darker in HeapOS search: the first result switches to dark mode" fetchpriority="high" decoding="async"><figcaption></figcaption></figure></section>
 <p><a href="/docs">Documentation</a> · <a href="/guides">Guides</a> · <a href="/server">HeapOS Server</a> · <a href="/docs/lite">HeapOS Lite</a></p>
 </main>
 <footer><div class="fcols">
@@ -238,23 +235,17 @@ function home(){return `
 <h1>A Linux you set up once and then leave alone</h1>
 <p class="lead">HeapOS is a free Linux distribution: a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a <a href="/docs/lite">Lite edition</a> for old computers. Updates are split into safe and serious, and every serious one can be undone.</p>
 <div class="cta"><a class="btn" href="/download">Get HeapOS</a><a class="btn ghost" href="/docs/install">Read the install guide</a></div></div>
-<div class="stack" aria-label="The HeapOS search, Control Center and calendar"><div class="s">${shot("search","Search answering: make the screen darker","",1)}</div><div class="cc">${shot("control-center","The Control Center","",1)}</div></div></section>
+${shot("search","Typing make the screen darker in HeapOS search: the first result switches to dark mode","",1)}</section>
 <div class="strip"><span><b>Desktop</b> on NixOS and Fedora</span><span><b>Server</b> with a fleet dashboard</span><span><b>Free software</b>, source on GitHub</span><span><b>Made for</b> older laptops too</span></div>
 <div class="rows">
+<div class="row"><div><h2>One bar, not three</h2><p>Open apps, what is playing, status and the clock share a single bar at the top. One button opens the Control Center.</p><a href="/docs/desktop">The bar and the Control Center</a></div>${shot("control-center","The HeapOS Control Center with Wi-Fi, Bluetooth, display and sound controls","")}</div>
 <div class="row"><div><h2>Upgrade without holding your breath</h2><p>Apps update on their own schedule. System upgrades take a snapshot first, so a bad one is one command from gone.</p><a href="/docs/updates">How updates work</a></div><div class="vis"><b>$</b> heap update<br><span class="g">✓</span> 6 apps updated<br><b>$</b> heap upgrade<br><span class="g">✓</span> snapshot taken<br><span class="g">✓</span> 42 packages upgraded<br><b>$</b> heap rollback</div></div>
 <div class="row"><div><h2>Search that takes a sentence</h2><p>Type "make the screen darker" or "text too small" in the launcher or in Settings and land on the right switch. It searches apps, files and every setting.</p><a href="/docs/search">About search</a></div>${shot("search","Search answering: make the screen darker","")}</div>
 <div class="row"><div><h2>Install a server from a text file</h2><p>Describe the machine in YAML, give the installer a URL or a USB stick, and it sets up users, SSH, network, apps and fleet membership.</p><a href="/docs/answers">The answers file</a></div><div class="vis"><b>heap.answers</b>=https://…/server.yaml<br><span class="g">✓</span> disk /dev/sda<br><span class="g">✓</span> user admin, key only<br><span class="g">✓</span> fleet: agent<br><span class="g">✓</span> apps: jellyfin</div></div>
+<div class="row"><div><h2>Servers that report in</h2><p>A hub shows every server's health, services and updates on one dashboard. Agents only call out, so nothing is opened on them.</p><a href="/docs/fleet">Fleet management</a></div>${shot("fleet","The HeapOS fleet dashboard listing servers and their health","")}</div>
 <div class="row"><div><h2>Notifications that wait for you</h2><p>A banner shows up and goes away. Click the clock and it is kept under the calendar until you clear it.</p><a href="/docs/desktop">The bar and the Control Center</a></div>${shot("calendar","The calendar with two notifications under it","")}</div>
 <div class="row"><div><h2>Few apps, picked on purpose</h2><p>Only Firefox Developer Edition is preinstalled. The Store sorts the rest by what they do and takes apps from the distribution or Flathub.</p><a href="/docs/install-software">Ways to install software</a></div>${shot("store","The Store","")}</div>
 </div>
-<h2>What is different</h2>
-<div class="cards">
-<div class="card"><h3>Updates you can undo</h3><p><code>heap update</code> touches apps only. <code>heap upgrade</code> snapshots first, so <code>heap rollback</code> always works.</p></div>
-<div class="card"><h3>One bar, not three</h3><p>Apps, now playing, status and clock live in a single top bar. Notifications stay under the clock.</p></div>
-<div class="card"><h3>Search that understands you</h3><p>Ask for "night shift" and get the display settings. The same search runs in the launcher and in Settings.</p></div>
-<div class="card"><h3>Servers that report in</h3><p>A hub shows every server's health, services and updates. Agents only call out; nothing is opened on them.</p></div>
-<div class="card"><h3>Answers files</h3><p>Describe a server in a text file, hand the installer a URL or a USB stick, and walk away.</p></div>
-<div class="card"><h3>Few apps, on purpose</h3><p>Only Firefox Developer Edition is preinstalled, with uBlock Origin and SponsorBlock, and the desktop blocks ads system-wide (switch it off in Settings). Everyday apps are one tick in the installer.</p></div></div>
 <h2>Four editions</h2>
 ${editions()}
 <div class="join"><div><h2>Try it in a virtual machine first</h2><p>Build an image from source and boot it in a few minutes. Read why it is built this way in <a href="/ideas" style="color:#8fc1ff">the ideas</a>.</p></div><div class="cta"><a class="btn" href="/download">Download</a><a class="btn ghost" href="/docs">Read the docs</a></div></div>`}
@@ -264,7 +255,7 @@ function editions(){return `<div class="editions">
 <div class="ed"><span class="tag">Server</span><h3>NixOS Server</h3><small>Text console, fleet agent or hub, container apps.</small></div>
 <div class="ed"><span class="tag">Server</span><h3>Fedora Server</h3><small>Same fleet and apps on Fedora.</small></div></div>`}
 function download(){return `<div class="article" style="padding-top:44px"><h1>Download</h1>
-<p class="note warn">These are early builds. Each was started in a virtual machine up to its installer; installing from them has not been tested, so try one on a spare computer first. The Fedora images need UEFI. The installer erases the disk you choose.</p>
+<p class="note warn">These are early releases. HeapOS has been installed in full on real hardware, but not on every kind of computer: back up first, or try it on a spare one. The Fedora images need UEFI. The installer erases the disk you choose.</p>
 <table><tr><th>Edition</th><th>Processor</th><th>File</th><th>SHA-256</th></tr><tr><td><a href="https://github.com/david-constantinescu/heapos-nix-desktop/releases/tag/v0.2">NixOS Desktop</a></td><td>Intel / AMD</td><td><code>heapos-nixos-desktop.iso</code></td><td><code>9fc174f0e63c08a2efdee5a8ca4b7e25aaf4d42803742c4b2f65936190dc62b6</code></td></tr><tr><td><a href="https://github.com/david-constantinescu/heapos-nix-desktop/releases/tag/v0.2">NixOS Desktop</a></td><td>ARM</td><td><code>heapos-nixos-desktop-arm64.iso</code></td><td><code>e200c660f6099495a2b3ddf2c3fa1828b081c5e348f57cea5352d22300a79bf8</code></td></tr><tr><td><a href="https://github.com/david-constantinescu/heapos-fedora-desktop/releases/tag/v0.2">Fedora Desktop</a></td><td>Intel / AMD</td><td><code>heapos-fedora-desktop.iso</code></td><td><code>12423acc436910975f61f1ebe2f68840f98094da58e26dcc01e3f3175784ad45</code></td></tr><tr><td><a href="https://github.com/david-constantinescu/heapos-fedora-desktop/releases/tag/v0.2">Fedora Desktop</a></td><td>ARM</td><td><code>heapos-fedora-desktop-arm64.iso</code></td><td><code>f94953198d6beff51bb02a62ddf060960c453aea0b192cc5257c44dcf2e2c7cc</code></td></tr><tr><td><a href="https://github.com/david-constantinescu/heapos-nix-server/releases/tag/v0.2">NixOS Server</a></td><td>Intel / AMD</td><td><code>heapos-nixos-server.iso</code></td><td><code>af5a8d9d2c219283166bb2f6e6a9ff300ff7065dfc886f1a0bcb7356d29fe618</code></td></tr><tr><td><a href="https://github.com/david-constantinescu/heapos-fedora-server/releases/tag/v0.2">Fedora Server</a></td><td>Intel / AMD</td><td><code>heapos-fedora-server.iso</code></td><td><code>5ea2b0584e009272736d18585b3544dd20bcc7782f4ece1ef89bec94096c622b</code></td></tr><tr><td><a href="https://github.com/david-constantinescu/heap/releases/tag/v0.2-lite">Lite (old computers)</a></td><td>Intel / AMD</td><td><code>heapos-lite.iso</code></td><td><code>fc8dcaee97690628284f4c61c0d55ff7cdf92ef5cd7d165a3b9cd8a2fad8e4e4</code></td></tr></table>
 <p>Images over 2 GB come in parts. Put them together, check them, and write the result to a stick:</p>
 ${code("cat NAME.iso.part* > NAME.iso\nshasum -a 256 -c SHA256SUMS --ignore-missing\nsudo dd if=NAME.iso of=/dev/rdiskN bs=4m status=progress")}
