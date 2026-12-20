@@ -1,0 +1,44 @@
+# HeapOS
+
+> HeapOS is a free Linux distribution: a macOS-like Hyprland desktop and a server that manages itself, on NixOS or Fedora, plus a Lite edition on Alpine for old computers.
+
+The published images are early builds: each was started in a virtual machine up to its installer, and installing from them has not been tested. Try one on a spare computer first. The installer erases the disk you choose.
+
+## Get HeapOS
+
+- [Download](https://os.soft-hoarders.com/download): installer images, checksums and how to build them yourself
+- [HeapOS Server](https://os.soft-hoarders.com/server): text-only server with a fleet dashboard
+- [Source code](https://github.com/david-constantinescu/heap): the whole system, free software
+
+## Desktop documentation
+
+- [Install the desktop](https://os.soft-hoarders.com/docs/install)
+- [Upgrade a Fedora or NixOS you already have](https://os.soft-hoarders.com/docs/upgrade)
+- [Keyboard shortcuts](https://os.soft-hoarders.com/docs/shortcuts)
+- [The bar and the Control Center](https://os.soft-hoarders.com/docs/desktop)
+- [Wi-Fi](https://os.soft-hoarders.com/docs/wifi)
+- [Installing software](https://os.soft-hoarders.com/docs/install-software)
+- [Updates and upgrades](https://os.soft-hoarders.com/docs/updates)
+- [The Store](https://os.soft-hoarders.com/docs/store)
+- [Search by meaning](https://os.soft-hoarders.com/docs/search)
+- [Files, settings, notifications](https://os.soft-hoarders.com/docs/files)
+- [HeapOS Lite](https://os.soft-hoarders.com/docs/lite)
+
+## Server documentation
+
+- [Install HeapOS Server](https://os.soft-hoarders.com/docs/server-install)
+- [The answers file](https://os.soft-hoarders.com/docs/answers)
+- [Fleet management](https://os.soft-hoarders.com/docs/fleet)
+- [Server apps](https://os.soft-hoarders.com/docs/apps)
+
+## Reference
+
+- [Editions and their state](https://os.soft-hoarders.com/docs/editions)
+- [Troubleshooting](https://os.soft-hoarders.com/docs/troubleshoot)
+
+## Guides
+
+- [Your first hour](https://os.soft-hoarders.com/guides/first-hour): A tour of what you get and what to set up first.
+- [HeapOS on a 2012 MacBook Pro](https://os.soft-hoarders.com/guides/old-macbook): The machine HeapOS is made on.
+- [A home server in 15 minutes](https://os.soft-hoarders.com/guides/home-server): Media, ad-blocking and files from one small box.
+- [Run a fleet](https://os.soft-hoarders.com/guides/fleet-guide): Many servers, one dashboard.

@@ -1,0 +1,20 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "HeapOS"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:os.soft-hoarders.com:docs:heapos",
+      "displayName": "HeapOS documentation",
+      "type": "text/markdown",
+      "url": "https://os.soft-hoarders.com/llms.txt",
+      "description": "What HeapOS is, where to download it, and links to its installation, desktop and server documentation.",
+      "representativeQueries": [
+        "how do I install HeapOS",
+        "upgrade an existing Fedora or NixOS to HeapOS",
+        "run a home server with HeapOS"
+      ]
+    }
+  ]
+}

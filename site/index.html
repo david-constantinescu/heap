@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HeapOS: a macOS-like Linux distribution on NixOS or Fedora</title>
 <meta name="description" content="HeapOS is a free Linux distribution with a macOS-like Hyprland desktop, a self-managing server edition and a Lite edition for old computers. Built on NixOS, Fedora and Alpine.">
+<link rel="ard" href="/.well-known/ard.json">
 <link rel="canonical" href="https://os.soft-hoarders.com/">
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -99,7 +100,7 @@ h2{font-size:24px;margin-top:36px}.desk .win{margin:18px 16px 0;height:170px}.de
 .article table{display:block;overflow-x:auto}pre{font-size:13px}
 }
 .shot{margin:18px 0}.shot img{display:block;max-width:100%;height:auto;border-radius:12px;box-shadow:0 18px 40px -20px rgba(8,20,40,.55),0 0 0 1px rgba(128,140,160,.28)}
-.shot.control-center img,.shot.calendar img{max-height:560px;width:auto}.shot.search img{max-width:560px;width:100%}
+.shot.control-center img{width:288px}.shot.calendar img{width:305px}.shot.search img{max-width:560px;width:100%}
 .shot figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:60ch}
 .status{width:100%;border-collapse:collapse;margin:16px 0;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
 .status th,.status td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top;font-size:15px}.status tr:last-child td{border-bottom:0}.status th{color:var(--mute)}
@@ -107,9 +108,9 @@ h2{font-size:24px;margin-top:36px}.desk .win{margin:18px 16px 0;height:170px}.de
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.try{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue-d)}.pill.no{background:color-mix(in srgb,#d98a00 18%,transparent);color:#8a5a00}
 @media(prefers-color-scheme:dark){.pill.no{color:#f0b84a}}
 .stack{position:relative;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}.stack .shot{margin:0}.stack .s{align-self:center}.stack .shot img{max-height:none}
-.stack .cc img{max-height:470px}.stack .cal{grid-column:1}
-@media(max-width:820px){.stack{grid-template-columns:1fr}.stack .cc img{max-height:none;max-width:320px}}
-.row:nth-child(even) .shot{order:-1}.row .shot{margin:0}.row .shot img{max-height:400px;width:auto;margin:0 auto}.row .shot.search img,.row .shot.store img{width:100%;max-height:none}.row .shot figcaption{display:none}
+.stack .cc img{width:242px}.stack .cal{grid-column:1}
+@media(max-width:820px){.stack{grid-template-columns:1fr}.stack .cc img{width:320px}}
+.row:nth-child(even) .shot{order:-1}.row .shot{margin:0}.row .shot img{margin:0 auto}.row .shot.calendar img{width:301px}.row .shot.search img,.row .shot.store img{width:100%;max-height:none}.row .shot figcaption{display:none}
 .strip{display:flex;gap:10px 28px;flex-wrap:wrap;padding:14px 0;border-block:1px solid var(--rule);color:var(--mute);font-size:15px;margin:8px 0 8px}
 .strip b{color:var(--ink)}
 .rows{display:grid;gap:56px;margin:48px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.row:nth-child(even) .vis{order:-1}
@@ -136,7 +137,7 @@ main .cta a,main p a.btn{text-decoration:none}
 </div></header>
 <main id="app" tabindex="-1">
 <section class="hero"><div><h1>A Linux you set up once and then leave alone</h1>
-<p class="lead">HeapOS is a free Linux distribution: a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a Lite edition for old computers.</p>
+<p class="lead">HeapOS is a free Linux distribution: a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a <a href="/docs/lite">Lite edition</a> for old computers. Updates are split into safe and serious, and every serious one can be undone.</p>
 <div class="cta"><a class="btn" href="/download">Get HeapOS</a><a class="btn ghost" href="/docs/install">Read the install guide</a></div></div>
 <div class="stack" aria-label="The HeapOS search, Control Center and calendar"><div class="s"><figure class="shot search"><img src="/img/search.webp?v=1" width="640" height="414" alt="Search answering: make the screen darker" fetchpriority="high" decoding="async"><figcaption></figcaption></figure></div><div class="cc"><figure class="shot control-center"><img src="/img/control-center.webp?v=1" width="355" height="690" alt="The Control Center" fetchpriority="high" decoding="async"><figcaption></figcaption></figure></div></div></section>
 <p><a href="/docs">Documentation</a> · <a href="/guides">Guides</a> · <a href="/server">HeapOS Server</a> · <a href="/docs/lite">HeapOS Lite</a></p>
