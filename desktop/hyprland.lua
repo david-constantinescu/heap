@@ -37,6 +37,7 @@ hl.on("hyprland.start", function()
     "udiskie --no-tray -c /etc/xdg/udiskie/config.yml",
     "wl-paste --watch cliphist store",
     "heap-apps --daemon",
+    "heap-webapp --refresh",
   }) do
     hl.exec_cmd("uwsm app -- " .. c)
   end

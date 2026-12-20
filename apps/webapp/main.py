@@ -1,13 +1,19 @@
 """heap-webapp: a website in a window of its own, with its own icon. Used for Apple's iCloud apps, for which there
 is no open Linux program. All of them share one sign-in (cookies in ~/.local/share/heapos/webapps).
+Apps marked "firefox" in apps.json run in a Firefox profile of their own instead: Apple Music needs its
+copy protection, which only a full browser has.
 
   heap-webapp ID              open the app
   heap-webapp --add ID        put it in the app grid (the Store's "Install")
   heap-webapp --remove ID     take it out again
+  heap-webapp --refresh       rewrite the entries already added (names and icons of this version)
 """
 import json
 import os
+import shutil
+import subprocess
 import sys
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # pages that stay inside the window; anything else opens in the web browser
@@ -31,13 +37,53 @@ def entry_path(key):
     return os.path.join(data_home(), "applications", app_id(key) + ".desktop")
 
 
+def icon_path(key):
+    return os.path.join(data_home(), "icons/hicolor/512x512/apps", app_id(key) + ".png")
+
+
+def fetch_icon(key, app):
+    """The maker's own icon, from their app store: fetched once, not shipped with HeapOS (it is theirs)."""
+    url, target = app.get("icon_url", ""), icon_path(key)
+    if os.path.exists(target) or not url.startswith("https://is1-ssl.mzstatic.com/"):
+        return
+    try:
+        with urllib.request.urlopen(url, timeout=10) as reply:
+            data = reply.read(4 * 1024 * 1024)
+    except (OSError, ValueError):
+        return  # offline: tried again the next time
+    if not data.startswith(b"\x89PNG"):
+        return
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    square = target + ".new"
+    with open(square, "wb") as handle:
+        handle.write(data)
+    if shutil.which("magick"):  # rounded corners and a margin, like the icons around it
+        subprocess.run(["magick", square, "-resize", "448x448", "-alpha", "set", "(", "-size", "448x448", "xc:none",
+                        "-fill", "white", "-draw", "roundrectangle 0,0,447,447,100,100", ")", "-compose", "DstIn",
+                        "-composite", "-compose", "over", "-background", "none", "-gravity", "center", "-extent", "512x512",
+                        "PNG32:" + target], check=False)
+    if os.path.exists(target):
+        os.remove(square)
+    else:
+        os.replace(square, target)
+
+
+def icon(key):
+    """The maker's icon if it was fetched, else the drawing that comes with this program."""
+    if os.path.exists(icon_path(key)):
+        return app_id(key)
+    drawn = os.path.join(HERE, "icons", key + ".svg")
+    return drawn if os.path.exists(drawn) else "applications-internet"
+
+
 def desktop_entry(key, app):
     return ("[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=heap-webapp %s\nIcon=%s\n"
             "Categories=Network;\nStartupWMClass=%s\n") % (
-        app["name"].lower(), app["comment"], key, os.path.join(HERE, "icons", key + ".svg"), app_id(key))
+        app["name"].lower(), app["comment"], key, icon(key), app_id(key))
 
 
 def add(key):
+    fetch_icon(key, apps()[key])
     path = entry_path(key)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
@@ -49,6 +95,60 @@ def remove(key):
         os.remove(entry_path(key))
     except FileNotFoundError:
         pass
+
+
+def refresh():
+    for key, app in apps().items():
+        if os.path.exists(entry_path(key)):
+            add(key)
+
+
+CHROME = """/* Managed by HeapOS. Delete this line to keep your own edits. */
+#TabsToolbar, #nav-bar, #PersonalToolbar, #sidebar-main { visibility: collapse !important; }
+"""
+
+
+def firefox_profile(key, app):
+    """A profile that shows one page and no browser around it."""
+    profile = os.path.join(data_home(), "heapos", key)
+    os.makedirs(os.path.join(profile, "chrome"), exist_ok=True)
+    prefs = {"toolkit.legacyUserProfileCustomizations.stylesheets": True, "browser.startup.page": 1,
+             "browser.startup.homepage": app["url"], "browser.startup.homepage_override.mstone": "ignore",
+             "startup.homepage_welcome_url": "", "browser.aboutwelcome.enabled": False,
+             "browser.shell.checkDefaultBrowser": False, "datareporting.policy.dataSubmissionEnabled": False,
+             "sidebar.revamp": False, "media.eme.enabled": True}
+    with open(os.path.join(profile, "user.js"), "w", encoding="utf-8") as handle:
+        handle.writelines("user_pref(%s, %s);\n" % (json.dumps(k), json.dumps(v)) for k, v in prefs.items())
+    css = os.path.join(profile, "chrome", "userChrome.css")
+    if not os.path.exists(css):
+        with open(css, "w", encoding="utf-8") as handle:
+            handle.write(CHROME)
+    return profile
+
+
+def running(profile):
+    """Firefox leaves a link "address:+pid" in a profile that is in use."""
+    try:
+        os.kill(int(os.readlink(os.path.join(profile, "lock")).rsplit("+", 1)[1]), 0)
+        return True
+    except (OSError, ValueError, IndexError):
+        return False
+
+
+def show_in_firefox(key, app):
+    browser = shutil.which("firefox-devedition") or shutil.which("firefox")
+    if not browser:
+        subprocess.run(["notify-send", app["name"], "Install Firefox from the Store to open this app."], check=False)
+        return 1
+    profile = firefox_profile(key, app)
+    if running(profile):  # a second start would only complain: bring the window forward
+        if shutil.which("hyprctl"):
+            command = ["hyprctl", "dispatch", 'hl.dsp.focus({ window = "class:%s" })' % app_id(key)]
+        else:
+            command = ["wlrctl", "toplevel", "focus", "app_id:" + app_id(key)]
+        return subprocess.run(command, stdout=subprocess.DEVNULL, check=False).returncode
+    os.execv(browser, [browser, "--no-remote", "--profile", profile, "--name", app_id(key), "--class", app_id(key),
+                       app["url"]])
 
 
 def stays_inside(uri):
@@ -139,11 +239,15 @@ def show(key, app):
 
 def main(argv):
     known = apps()
+    if argv == ["--refresh"]:
+        refresh()
+        return 0
     if len(argv) == 2 and argv[0] in ("--add", "--remove") and argv[1] in known:
         (add if argv[0] == "--add" else remove)(argv[1])
         return 0
     if len(argv) == 1 and argv[0] in known:
-        return show(argv[0], known[argv[0]])
+        app = known[argv[0]]
+        return (show_in_firefox if app.get("firefox") else show)(argv[0], app)
     print(__doc__, file=sys.stderr)
     return 2
 

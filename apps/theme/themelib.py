@@ -416,10 +416,12 @@ def drawer_css(theme):
             "button, image { background: none; border: none; box-shadow: none; }\n"
             "button { padding: 14px; border-radius: 18px; color: %s; }\n"
             "button:hover, button:focus { background-color: %s; }\n"
+            # the chosen app: a ring that follows the rounded corners (GTK's own outline is square)
+            "button:focus { outline: none; box-shadow: inset 0 0 0 2px %s; }\n"
             "entry { border-radius: 12px; border: 1px solid %s; background-color: %s; }\n"
             "entry:focus { border-color: %s; }\n"
             "#status-label { font-size: 0; opacity: 0; }\n") % (
-                OWNER_NOTE, rgba_css(c["bg"], 0.88), c["fg"], c["fg"], rgba_css(c["fg"], 0.12),
+                OWNER_NOTE, rgba_css(c["bg"], 0.88), c["fg"], c["fg"], rgba_css(c["fg"], 0.12), c["accent"],
                 c["border"], rgba_css(c["surface"], 0.9), c["accent"])
 
 
