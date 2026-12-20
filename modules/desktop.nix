@@ -35,11 +35,21 @@ let
   # the grid of all apps (Super on its own), kept in memory so it opens at once
   apps = pkgs.writeShellApplication {
     name = "heap-apps";
-    runtimeInputs = [ pkgs.nwg-drawer pkgs.procps ];
+    runtimeInputs = [ pkgs.nwg-drawer pkgs.procps pkgs.coreutils ];
     text = ''
-      if [ "''${1:-}" != --daemon ] && pgrep -x 'nwg-drawer|.nwg-drawer-wra' >/dev/null; then
-        exec nwg-drawer -open
+      # the copy in memory lists the apps it started with: start it again once they have changed
+      state="''${XDG_RUNTIME_DIR:-/tmp}/heap-apps.seen"
+      now=$({ for d in "$HOME/.local/share" "$HOME/.local/share/flatpak/exports/share" /var/lib/flatpak/exports/share \
+                "$HOME/.nix-profile/share" "/etc/profiles/per-user/$(id -un)/share" /run/current-system/sw/share; do
+              readlink -f "$d/applications"; ls -lL --time-style=+%s "$d/applications" 2>/dev/null
+            done; true; } | cksum)
+      running() { pgrep -x 'nwg-drawer|.nwg-drawer-wra' >/dev/null; }
+      if [ "''${1:-}" != --daemon ] && running; then
+        [ "$now" = "$(cat "$state" 2>/dev/null)" ] && exec nwg-drawer -open
+        pkill -x 'nwg-drawer|.nwg-drawer-wra' || true
+        for _ in 1 2 3 4 5 6 7 8 9 10; do running || break; sleep 0.1; done
       fi
+      echo "$now" > "$state"
       flags=(-r -ovl -nocats -nofs -c 6 -is 64 -spacing 18 -wm uwsm -fm nautilus -term ptyxis -s drawer.css)
       [ "''${1:-}" = --daemon ] && exec nwg-drawer "''${flags[@]}"
       nwg-drawer "''${flags[@]}" &

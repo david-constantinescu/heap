@@ -78,7 +78,7 @@ class Windows(Base):
         import names
         text = "[Desktop Entry]\nName=Text Editor\nName[ro]=Editor de text\nExec=x\n[Desktop Action new]\nName=New Window\n"
         self.assertEqual(names.rename(text, "org.gnome.TextEditor"),
-                         "[Desktop Entry]\nName=textedit\nExec=x\n[Desktop Action new]\nName=New Window\n")
+                         "[Desktop Entry]\nKeywords=Text Editor;\nComment=Text Editor\nName=textedit\nExec=x\n[Desktop Action new]\nName=New Window\n")
 
     def test_dots_raising_and_cycling(self):
         windows = [window("a", "0x1", 0), window("a", "0x2", 5), window("a", "0x3", 2)]
