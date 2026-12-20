@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HeapOS: a Linux desktop and server that behave</title>
-<meta name="description" content="HeapOS is a Linux distribution for desktops and servers, on NixOS or Fedora. A Mac-like desktop, text-only servers, and a fleet dashboard.">
+<title>HeapOS: a macOS-like Linux distribution on NixOS or Fedora</title>
+<meta name="description" content="HeapOS is a free Linux distribution with a macOS-like Hyprland desktop, a self-managing server edition and a Lite edition for old computers. Built on NixOS, Fedora and Alpine.">
+<link rel="canonical" href="https://os.soft-hoarders.com/">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeapOS">
+<meta property="og:title" content="HeapOS: a macOS-like Linux distribution on NixOS or Fedora">
+<meta property="og:description" content="HeapOS is a free Linux distribution with a macOS-like Hyprland desktop, a self-managing server edition and a Lite edition for old computers. Built on NixOS, Fedora and Alpine.">
+<meta property="og:url" content="https://os.soft-hoarders.com/">
+<meta property="og:image" content="https://os.soft-hoarders.com/img/search.png">
+<meta property="og:image:alt" content="The HeapOS search answering a request to make the screen darker">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "HeapOS", "alternateName": "Heap OS", "description": "HeapOS is a free Linux distribution with a macOS-like Hyprland desktop, a self-managing server edition and a Lite edition for old computers. Built on NixOS, Fedora and Alpine.", "url": "https://os.soft-hoarders.com/", "applicationCategory": "OperatingSystem", "operatingSystem": "Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://os.soft-hoarders.com/img/search.png", "downloadUrl": "https://os.soft-hoarders.com/download", "isAccessibleForFree": true, "sameAs": "https://github.com/david-constantinescu/heap"}</script>
 <style>
 :root{--ink:#14202e;--mute:#566679;--paper:#f3f6fa;--card:#fff;--rule:#d9e1ea;--blue:#0a6cff;--blue-d:#0850c4;--deep:#0e1a29;--ok:#13805a}
 @media(prefers-color-scheme:dark){:root{--ink:#e7edf4;--mute:#9aa9ba;--paper:#0f1722;--card:#162130;--rule:#263548;--blue:#4c9bff;--blue-d:#7db4ff}}
@@ -113,16 +124,21 @@ h2{font-size:24px;margin-top:36px}.desk .win{margin:18px 16px 0;height:170px}.de
 </head>
 <body>
 <header class="top"><div class="bar">
-<a class="brand" href="#/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>HeapOS</a>
+<a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>HeapOS</a>
 <nav class="main" aria-label="Main" id="nav"></nav>
-<a class="btn dl" href="#/download">Download</a>
+<a class="btn dl" href="/download">Download</a>
 <button class="menu btn ghost" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
-<main id="app" tabindex="-1"></main>
+<main id="app" tabindex="-1">
+<section class="hero"><div><h1>A Linux you set up once and then leave alone</h1>
+<p class="lead">HeapOS is a free Linux distribution: a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a Lite edition for old computers.</p>
+<div class="cta"><a class="btn" href="/download">Get HeapOS</a><a class="btn ghost" href="/docs/install">Read the install guide</a></div></div></section>
+<p><a href="/docs">Documentation</a> · <a href="/guides">Guides</a> · <a href="/server">HeapOS Server</a> · <a href="/docs/lite">HeapOS Lite</a></p>
+</main>
 <footer><div class="fcols">
 <div><b>HeapOS</b><p>A Linux desktop and server on NixOS or Fedora. Free software.</p></div>
-<div><b>Get it</b><a href="#/download">Download</a><a href="#/docs/upgrade">Upgrade Fedora or NixOS</a><a href="#/docs/install">Install guide</a><a href="#/docs/server-install">Install the server</a></div>
-<div><b>Learn</b><a href="#/docs">Documentation</a><a href="#/guides">Guides</a><a href="#/docs/shortcuts">Keyboard shortcuts</a><a href="#/ideas">Ideas</a></div>
+<div><b>Get it</b><a href="/download">Download</a><a href="/docs/upgrade">Upgrade Fedora or NixOS</a><a href="/docs/install">Install guide</a><a href="/docs/server-install">Install the server</a></div>
+<div><b>Learn</b><a href="/docs">Documentation</a><a href="/guides">Guides</a><a href="/docs/shortcuts">Keyboard shortcuts</a><a href="/ideas">Ideas</a></div>
 <div><b>Project</b><a href="https://github.com/david-constantinescu/heap">Source code</a><a href="https://github.com/david-constantinescu/heap/issues">Report a problem</a><a href="https://github.com/david-constantinescu/heap/blob/main/docs/CONTRACTS.md">How it fits together</a></div>
 </div><div class="legal">HeapOS is free software. Trademarks belong to their owners.</div></footer>
 <script>
@@ -131,14 +147,14 @@ const NAV=[["/","Home"],["/download","Download"],["/docs","Documentation"],["/gu
 const $=s=>document.querySelector(s);
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const code=(t)=>`<pre><code>${esc(t)}</code></pre>`;
-const shot=(f,alt,cap)=>`<figure class="shot ${f}"><img src="img/${f}.${f=="fleet"?"jpg":"png"}" alt="${alt}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
+const shot=(f,alt,cap)=>`<figure class="shot ${f}"><img src="/img/${f}.${f=="fleet"?"jpg":"png"}" alt="${alt}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
 
 /* ---------- documentation ---------- */
 const DOCS=[
 ["Start","install","Install the desktop",`<p>HeapOS Desktop installs from a live USB stick. Boot it, and the installer opens by itself.</p>
 <h3>What you need</h3><ul><li>A USB stick of 8 GB or more, and an x86-64 computer with UEFI and 4 GB of memory (8 GB is comfortable).</li><li>A network connection. Macs with Broadcom Wi-Fi are handled by the installer.</li></ul>
-<h3>Steps</h3><ol><li>Build the image (see <a href="#/download">Download</a>) and write it to the stick: <code>sudo dd if=heapos.iso of=/dev/rdiskN bs=4m</code> (check the number with <code>diskutil list</code> first).</li><li>Boot from the stick (hold Option on a Mac).</li><li>Pick the drive, name yourself, set a password, choose whether to encrypt. The installer erases the chosen drive and asks you to confirm.</li><li>Restart without the stick. The first sign-in opens a short welcome guide.</li></ol>
-<p class="note warn">The installer erases the whole drive you choose. Back up first. To keep your files, use <a href="#/docs/upgrade">the upgrade</a> instead.</p>
+<h3>Steps</h3><ol><li>Build the image (see <a href="/download">Download</a>) and write it to the stick: <code>sudo dd if=heapos.iso of=/dev/rdiskN bs=4m</code> (check the number with <code>diskutil list</code> first).</li><li>Boot from the stick (hold Option on a Mac).</li><li>Pick the drive, name yourself, set a password, choose whether to encrypt. The installer erases the chosen drive and asks you to confirm.</li><li>Restart without the stick. The first sign-in opens a short welcome guide.</li></ol>
+<p class="note warn">The installer erases the whole drive you choose. Back up first. To keep your files, use <a href="/docs/upgrade">the upgrade</a> instead.</p>
 <h3>From a terminal</h3>${code("sudo heap-install --list-disks\nsudo heap-install --disk /dev/sda --user ada --password-file pw.txt --yes")}`],
 ["Start","upgrade","Upgrade a Fedora or NixOS you already have",`<p>HeapOS can go on top of a system that is already installed, without erasing anything. Files, users, disks, boot loader, network set-up and SSH stay as they are.</p>
 <table><tr><th>You have</th><th>You get</th></tr><tr><td>Fedora Workstation, or any Fedora desktop</td><td>HeapOS Desktop (Fedora)</td></tr><tr><td>Fedora Server</td><td>HeapOS Server (Fedora)</td></tr><tr><td>NixOS with a desktop</td><td>HeapOS Desktop (NixOS)</td></tr><tr><td>NixOS server</td><td>HeapOS Server (NixOS)</td></tr></table>
@@ -177,7 +193,7 @@ ${shot("control-center","The Control Center","The Control Center: Wi-Fi, Bluetoo
 <p><kbd>Super</kbd>+<kbd>Space</kbd> searches apps, files and every setting, and it matches meaning as well as names: "make the screen darker" offers dark mode and the display settings; "text too small" finds Text size. The same search runs inside Settings.</p>
 <p>There is no neural network behind it, on purpose: it would be hundreds of megabytes sitting in memory. Every app and setting is reduced to a small vector of word stems and concepts from a plain word list, and a query is compared with all of them in well under a millisecond. The word list is data you can read and extend.</p>`],
 ["Start","files","Files, settings, notifications",`${shot("files","The Files app with orange folders","Files, with the orange Yaru folder icons.")}${shot("settings","The Settings app on the Appearance page","Settings: appearance, dock, windows and animations, displays, network, Bluetooth, sound, energy and more, with search across all of it.")}${shot("calendar","The calendar with two notifications listed under it","Click the clock: a calendar, and every notification that arrived, kept until you clear them.")}`],
-["Server","server-install","Install HeapOS Server",`<p>Server editions have no desktop. They install from a text console on either NixOS or Fedora.</p><h3>By hand</h3><p>Boot the server medium, sign in on the first console, and answer the questions. <code>heap-remote on</code> lets you install over SSH.</p><h3>Unattended</h3>${code("# on the boot line\nheap.answers=https://example.org/heap-answers.yaml\nheap.answers=auto    # any plugged-in disk labelled HEAP-CONFIG with heap-answers.yaml")}<p>See <a href="#/docs/answers">the answers file</a>. The NixOS server image has been installed this way in a virtual machine and booted; see <a href="#/server">Server</a> for what is and isn't tested.</p>`],
+["Server","server-install","Install HeapOS Server",`<p>Server editions have no desktop. They install from a text console on either NixOS or Fedora.</p><h3>By hand</h3><p>Boot the server medium, sign in on the first console, and answer the questions. <code>heap-remote on</code> lets you install over SSH.</p><h3>Unattended</h3>${code("# on the boot line\nheap.answers=https://example.org/heap-answers.yaml\nheap.answers=auto    # any plugged-in disk labelled HEAP-CONFIG with heap-answers.yaml")}<p>See <a href="/docs/answers">the answers file</a>. The NixOS server image has been installed this way in a virtual machine and booted; see <a href="/server">Server</a> for what is and isn't tested.</p>`],
 ["Server","answers","The answers file",`<p>One file describes the whole install. YAML, INI (<code>.conf</code>) and JSON are accepted. It must name the drive and contain <code>confirm_erase: true</code>, or nothing is touched. An install that would lock you out (no SSH key and no password login) is refused.</p>${code(`edition: server
 install: {disk: /dev/sda, confirm_erase: true, encrypt: false}
 hostname: rack-1
@@ -204,23 +220,23 @@ after_install: reboot            # reboot | poweroff | none`)}<p>Check a file wi
 const GUIDES=[
 ["first-hour","Your first hour","A tour of what you get and what to set up first.",`<ol><li>Open Settings (<kbd>Super</kbd>+<kbd>,</kbd>) and pick a wallpaper and accent colour.</li><li>Press <kbd>Super</kbd>+<kbd>Space</kbd> and type what you want, not what it is called: "write a document", "make the screen darker".</li><li>Open the Store (<kbd>Super</kbd>+<kbd>S</kbd>) for anything beyond Firefox.</li><li>Run <code>heap update</code> to bring apps up to date.</li><li>Click the clock: notifications are kept under the calendar.</li></ol>`],
 ["old-macbook","HeapOS on a 2012 MacBook Pro","The machine HeapOS is made on.",`<p>Hold <kbd>Option</kbd> at the chime and choose the EFI Boot entry. The installer carries the Broadcom Wi-Fi driver. Fan control (<code>mbpfan</code>) is set up on the Fedora edition. If it feels slow, leave Blur off and use the Fast animation speed. On this keyboard the plain F-keys are F-keys and Fn gives brightness and volume.</p>`],
-["home-server","A home server in 15 minutes","Media, ad-blocking and files from one small box.",`<ol><li>Write an <a href="#/docs/answers">answers file</a> with <code>apps: [jellyfin, adguardhome, nextcloud]</code>.</li><li>Put it on a USB stick labelled <code>HEAP-CONFIG</code> next to the server medium and boot with <code>heap.answers=auto</code>.</li><li>When it restarts, the apps install themselves. <code>heap-app list</code> shows their addresses.</li></ol>`],
-["fleet-guide","Run a fleet","Many servers, one dashboard.",`<p>Follow <a href="#/docs/fleet">Fleet management</a>. Give every server a descriptive <code>hostname</code> in its answers file and the dashboard names them for you.</p>`]
+["home-server","A home server in 15 minutes","Media, ad-blocking and files from one small box.",`<ol><li>Write an <a href="/docs/answers">answers file</a> with <code>apps: [jellyfin, adguardhome, nextcloud]</code>.</li><li>Put it on a USB stick labelled <code>HEAP-CONFIG</code> next to the server medium and boot with <code>heap.answers=auto</code>.</li><li>When it restarts, the apps install themselves. <code>heap-app list</code> shows their addresses.</li></ol>`],
+["fleet-guide","Run a fleet","Many servers, one dashboard.",`<p>Follow <a href="/docs/fleet">Fleet management</a>. Give every server a descriptive <code>hostname</code> in its answers file and the dashboard names them for you.</p>`]
 ];
 /* ---------- pages ---------- */
 function home(){return `
 <section class="hero"><div>
 <h1>A Linux you set up once and then leave alone</h1>
-<p class="lead">HeapOS is a desktop that feels like a Mac and a server that manages itself, on NixOS or Fedora. Updates are split into safe and serious, and every serious one can be undone.</p>
-<div class="cta"><a class="btn" href="#/download">Get HeapOS</a><a class="btn ghost" href="#/docs/install">Read the install guide</a></div></div>
+<p class="lead">HeapOS is a free Linux distribution: a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a <a href="/docs/lite">Lite edition</a> for old computers. Updates are split into safe and serious, and every serious one can be undone.</p>
+<div class="cta"><a class="btn" href="/download">Get HeapOS</a><a class="btn ghost" href="/docs/install">Read the install guide</a></div></div>
 <div class="stack" aria-label="The HeapOS search, Control Center and calendar"><div class="s">${shot("search","Search answering: make the screen darker","")}</div><div class="cc">${shot("control-center","The Control Center","")}</div></div></section>
 <div class="strip"><span><b>Desktop</b> on NixOS and Fedora</span><span><b>Server</b> with a fleet dashboard</span><span><b>Free software</b>, source on GitHub</span><span><b>Made for</b> older laptops too</span></div>
 <div class="rows">
-<div class="row"><div><h3>Upgrade without holding your breath</h3><p>Apps update on their own schedule. System upgrades take a snapshot first, so a bad one is one command from gone.</p><a href="#/docs/updates">How updates work</a></div><div class="vis"><b>$</b> heap update<br><span class="g">✓</span> 6 apps updated<br><b>$</b> heap upgrade<br><span class="g">✓</span> snapshot taken<br><span class="g">✓</span> 42 packages upgraded<br><b>$</b> heap rollback</div></div>
-<div class="row"><div><h3>Search that takes a sentence</h3><p>Type "make the screen darker" or "text too small" in the launcher or in Settings and land on the right switch. It searches apps, files and every setting.</p><a href="#/docs/search">About search</a></div>${shot("search","Search answering: make the screen darker","")}</div>
-<div class="row"><div><h3>Install a server from a text file</h3><p>Describe the machine in YAML, give the installer a URL or a USB stick, and it sets up users, SSH, network, apps and fleet membership.</p><a href="#/docs/answers">The answers file</a></div><div class="vis"><b>heap.answers</b>=https://…/server.yaml<br><span class="g">✓</span> disk /dev/sda<br><span class="g">✓</span> user admin, key only<br><span class="g">✓</span> fleet: agent<br><span class="g">✓</span> apps: jellyfin</div></div>
-<div class="row"><div><h3>Notifications that wait for you</h3><p>A banner shows up and goes away. Click the clock and it is kept under the calendar until you clear it.</p><a href="#/docs/desktop">The bar and the Control Center</a></div>${shot("calendar","The calendar with two notifications under it","")}</div>
-<div class="row"><div><h3>Few apps, picked on purpose</h3><p>Only Firefox Developer Edition is preinstalled. The Store sorts the rest by what they do and takes apps from the distribution or Flathub.</p><a href="#/docs/install-software">Ways to install software</a></div>${shot("store","The Store","")}</div>
+<div class="row"><div><h3>Upgrade without holding your breath</h3><p>Apps update on their own schedule. System upgrades take a snapshot first, so a bad one is one command from gone.</p><a href="/docs/updates">How updates work</a></div><div class="vis"><b>$</b> heap update<br><span class="g">✓</span> 6 apps updated<br><b>$</b> heap upgrade<br><span class="g">✓</span> snapshot taken<br><span class="g">✓</span> 42 packages upgraded<br><b>$</b> heap rollback</div></div>
+<div class="row"><div><h3>Search that takes a sentence</h3><p>Type "make the screen darker" or "text too small" in the launcher or in Settings and land on the right switch. It searches apps, files and every setting.</p><a href="/docs/search">About search</a></div>${shot("search","Search answering: make the screen darker","")}</div>
+<div class="row"><div><h3>Install a server from a text file</h3><p>Describe the machine in YAML, give the installer a URL or a USB stick, and it sets up users, SSH, network, apps and fleet membership.</p><a href="/docs/answers">The answers file</a></div><div class="vis"><b>heap.answers</b>=https://…/server.yaml<br><span class="g">✓</span> disk /dev/sda<br><span class="g">✓</span> user admin, key only<br><span class="g">✓</span> fleet: agent<br><span class="g">✓</span> apps: jellyfin</div></div>
+<div class="row"><div><h3>Notifications that wait for you</h3><p>A banner shows up and goes away. Click the clock and it is kept under the calendar until you clear it.</p><a href="/docs/desktop">The bar and the Control Center</a></div>${shot("calendar","The calendar with two notifications under it","")}</div>
+<div class="row"><div><h3>Few apps, picked on purpose</h3><p>Only Firefox Developer Edition is preinstalled. The Store sorts the rest by what they do and takes apps from the distribution or Flathub.</p><a href="/docs/install-software">Ways to install software</a></div>${shot("store","The Store","")}</div>
 </div>
 <h2>What is different</h2>
 <div class="cards">
@@ -232,7 +248,7 @@ function home(){return `
 <div class="card"><h3>Few apps, on purpose</h3><p>Only Firefox Developer Edition is preinstalled, with uBlock Origin and SponsorBlock, and the desktop blocks ads system-wide (switch it off in Settings). Everyday apps are one tick in the installer.</p></div></div>
 <h2>Four editions</h2>
 ${editions()}
-<div class="join"><div><h2>Try it in a virtual machine first</h2><p>Build an image from source and boot it in a few minutes. Read why it is built this way in <a href="#/ideas" style="color:#8fc1ff">the ideas</a>.</p></div><div class="cta"><a class="btn" href="#/download">Download</a><a class="btn ghost" href="#/docs">Read the docs</a></div></div>`}
+<div class="join"><div><h2>Try it in a virtual machine first</h2><p>Build an image from source and boot it in a few minutes. Read why it is built this way in <a href="/ideas" style="color:#8fc1ff">the ideas</a>.</p></div><div class="cta"><a class="btn" href="/download">Download</a><a class="btn ghost" href="/docs">Read the docs</a></div></div>`}
 function editions(){return `<div class="editions">
 <div class="ed"><span class="tag">Desktop</span><h3>NixOS Desktop</h3><small>Hyprland, Mac-like. Declarative and rebuildable.</small></div>
 <div class="ed"><span class="tag">Desktop</span><h3>Fedora Desktop</h3><small>The same desktop on Fedora packages.</small></div>
@@ -263,31 +279,56 @@ function ideas(){return `<article class="philo"><p class="n">The ideas behind He
 <h2>5. Take the good parts of Mac, leave the lock-in</h2><p>One bar at the top, a search that understands intent, Cmd-Q that really quits, notifications that wait for you. None of it needs a closed system. All of it is a few hundred lines of Python and GTK that you can read.</p>
 <h2>6. Two foundations, one experience</h2><p>NixOS gives rebuildable systems; Fedora gives the packages the world ships. Rather than pick, the desktop, apps and settings are the same code on both, and the differences are stated plainly on the editions page.</p>
 <h2>7. Readable beats clever</h2><p>The tools are small, standard-library Python where they can be, with tests that run anywhere. If you can't understand how your system works in an afternoon, it is too big.</p>
-<p><a class="btn" href="#/download">Try it</a></p></article>`}
+<p><a class="btn" href="/download">Try it</a></p></article>`}
 function server(){return `<div class="article" style="padding-top:44px"><h1>HeapOS Server</h1>
 <p style="font-size:19px;color:var(--mute)">No desktop. Installs like a server. Reports to a hub that shows you the whole fleet.</p>
 <div class="cards"><div class="card"><h3>Install from a file</h3><p>YAML, INI or JSON. Give it as a URL, a path, or a USB stick labelled HEAP-CONFIG.</p></div><div class="card"><h3>Dashboard</h3><p>CPU, memory, disk, network, services, updates and apps for every server, with SSH details.</p></div><div class="card"><h3>Apps from a catalog</h3><p>23 containerised apps: Jellyfin, Nextcloud, AdGuard Home, Vaultwarden, Grafana and more.</p></div></div>
-<p><a class="btn" href="#/docs/server-install">Install guide</a> <a class="btn ghost" href="#/docs/answers">Answers file</a> <a class="btn ghost" href="#/docs/fleet">Fleet</a></p>
+<p><a class="btn" href="/docs/server-install">Install guide</a> <a class="btn ghost" href="/docs/answers">Answers file</a> <a class="btn ghost" href="/docs/fleet">Fleet</a></p>
 <p class="note warn">New and untested on real hardware. Treat it as a preview.</p></div>`}
 function docsIndexList(cur){const groups={};DOCS.forEach(d=>(groups[d[0]]=groups[d[0]]||[]).push(d));
-return Object.entries(groups).map(([g,items])=>`<h4>${g}</h4>`+items.map(d=>`<a href="#/docs/${d[1]}" ${d[1]===cur?'aria-current="page"':''} data-t="${esc(d[2]+' '+d[3].replace(/<[^>]+>/g,' ')).toLowerCase()}">${d[2]}</a>`).join('')).join('')}
+return Object.entries(groups).map(([g,items])=>`<h4>${g}</h4>`+items.map(d=>`<a href="/docs/${d[1]}" ${d[1]===cur?'aria-current="page"':''} data-t="${esc(d[2]+' '+d[3].replace(/<[^>]+>/g,' ')).toLowerCase()}">${d[2]}</a>`).join('')).join('')}
 function docs(id){const d=DOCS.find(x=>x[1]===id)||null;
-const body=d?`<div class="crumb">Documentation › ${d[0]}</div><h1>${d[2]}</h1>${d[3]}`:`<h1>Documentation</h1><p>The wiki for both desktop and server. Start with the install guide, or search.</p><div class="cards">${DOCS.map(x=>`<a class="card" href="#/docs/${x[1]}" style="color:inherit;text-decoration:none"><h3>${x[2]}</h3><p>${x[0]}</p></a>`).join('')}</div>`;
+const body=d?`<div class="crumb">Documentation › ${d[0]}</div><h1>${d[2]}</h1>${d[3]}`:`<h1>Documentation</h1><p>The wiki for both desktop and server. Start with the install guide, or search.</p><div class="cards">${DOCS.map(x=>`<a class="card" href="/docs/${x[1]}" style="color:inherit;text-decoration:none"><h3>${x[2]}</h3><p>${x[0]}</p></a>`).join('')}</div>`;
 return `<div class="docs"><aside class="side"><input type="search" id="q" placeholder="Search the docs" aria-label="Search the docs"><div id="lst">${docsIndexList(id)}</div></aside><div class="article">${body}</div></div>`}
 function guides(id){const g=GUIDES.find(x=>x[0]===id);
-if(g)return `<div class="article" style="padding-top:44px"><div class="crumb"><a href="#/guides">Guides</a></div><h1>${g[1]}</h1>${g[3]}</div>`;
-return `<div class="article" style="padding-top:44px"><h1>Guides</h1><div class="cards">${GUIDES.map(x=>`<a class="card" href="#/guides/${x[0]}" style="color:inherit;text-decoration:none"><h3>${x[1]}</h3><p>${x[2]}</p></a>`).join('')}</div></div>`}
+if(g)return `<div class="article" style="padding-top:44px"><div class="crumb"><a href="/guides">Guides</a></div><h1>${g[1]}</h1>${g[3]}</div>`;
+return `<div class="article" style="padding-top:44px"><h1>Guides</h1><div class="cards">${GUIDES.map(x=>`<a class="card" href="/guides/${x[0]}" style="color:inherit;text-decoration:none"><h3>${x[1]}</h3><p>${x[2]}</p></a>`).join('')}</div></div>`}
+
+/* ---------- what search engines and link previews read ---------- */
+const HOME_TITLE=document.title, HOME_DESC=$('meta[name=description]').content;
+const META={download:["Download HeapOS: Linux ISO images for Intel, AMD and ARM","Download HeapOS installer images: NixOS and Fedora desktop and server editions, ARM desktop builds, and HeapOS Lite for old computers, with SHA-256 checksums."],
+docs:["HeapOS documentation: install, upgrade and use","How to install HeapOS, upgrade an existing Fedora or NixOS, use the desktop, and run HeapOS servers."],
+guides:["HeapOS guides: old MacBooks, home servers and fleets","Step-by-step guides: your first hour, HeapOS on a 2012 MacBook Pro, a home server in 15 minutes, and running a fleet."],
+server:["HeapOS Server: Linux server with a fleet dashboard","A text-only Linux server on NixOS or Fedora that installs from a YAML file, runs container apps and reports to one dashboard."],
+ideas:["The ideas behind HeapOS","Why HeapOS is built this way: updates you can undo, plain messages, few apps and two foundations."]};
+const plain=h=>{const d=new DOMParser().parseFromString(h.replace(/<\/(p|li|h3|td|th)>/g,"$& "),"text/html");const t=(d.querySelector("p")||d.body).textContent.replace(/\s+/g," ").trim();return t.length>158?t.slice(0,155).replace(/\s+\S*$/,"")+"…":t};
+function seo(p){const known=!p[0]||META[p[0]];let [title,desc]=META[p[0]]||[HOME_TITLE,HOME_DESC];let path=p[0]?"/"+p[0]:"/";
+const d=p[0]==="docs"&&DOCS.find(x=>x[1]===p[1]), g=p[0]==="guides"&&GUIDES.find(x=>x[0]===p[1]);
+if(d){title=d[2]+" · HeapOS";desc=plain(d[3])||desc;path+="/"+d[1]}
+if(g){title=g[1]+" · HeapOS";desc=g[2];path+="/"+g[0]}
+if(!known){title="Page not found · HeapOS"}
+const url="https://os.soft-hoarders.com"+path;document.title=title;
+for(const [sel,attr,v] of [['meta[name=description]','content',desc],['link[rel=canonical]','href',url],['meta[property="og:title"]','content',title],['meta[property="og:description"]','content',desc],['meta[property="og:url"]','content',url]])$(sel).setAttribute(attr,v);
+let r=$('meta[name=robots]');if(!known){if(!r){r=document.createElement("meta");r.name="robots";document.head.appendChild(r)}r.content="noindex"}else if(r)r.remove()}
 
 /* ---------- router ---------- */
-function route(){const p=(location.hash.slice(1)||"/").split("/").filter(Boolean);const top="/"+(p[0]||"");let html;
-if(!p[0])html=home();else if(p[0]==="download")html=download();else if(p[0]==="docs")html=docs(p[1]);else if(p[0]==="guides")html=guides(p[1]);else if(p[0]==="server")html=server();else if(p[0]==="ideas")html=ideas();else html=`<div class="article" style="padding-top:60px"><h1>Page not found</h1><p><a href="#/">Go home</a> or <a href="#/docs">browse the documentation</a>.</p></div>`;
+function route(){const p=location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean);const top="/"+(p[0]||"");let html;
+if(!p[0])html=home();else if(p[0]==="download")html=download();else if(p[0]==="docs")html=docs(p[1]);else if(p[0]==="guides")html=guides(p[1]);else if(p[0]==="server")html=server();else if(p[0]==="ideas")html=ideas();else html=`<div class="article" style="padding-top:60px"><h1>Page not found</h1><p><a href="/">Go home</a> or <a href="/docs">browse the documentation</a>.</p></div>`;
 $("#app").innerHTML=html;
-$("#nav").innerHTML=NAV.map(([h,t])=>`<a href="#${h}" ${h===top||(h==="/"&&top==="/")?'aria-current="page"':''}>${t}</a>`).join("");
-document.title=(p[0]?({download:"Download",docs:"Documentation",guides:"Guides",server:"Server",ideas:"Ideas"}[p[0]]||"Not found")+" · ":"")+"HeapOS";
+$("#nav").innerHTML=NAV.map(([h,t])=>`<a href="${h}" ${h===top||(h==="/"&&top==="/")?'aria-current="page"':''}>${t}</a>`).join("");
+seo(p);
 $("#app").querySelectorAll("pre").forEach(pre=>{const b=document.createElement("button");b.className="copy";b.textContent="Copy";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pre.innerText.replace(/Copy$/,"").trim());b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)};pre.appendChild(b)});
 const q=$("#q");if(q)q.oninput=()=>{const t=q.value.toLowerCase();document.querySelectorAll("#lst a").forEach(a=>a.style.display=a.dataset.t.includes(t)?"":"none")};
 if(!location.hash.includes("#top"))window.scrollTo(0,0);}
 $("#menu").onclick=()=>{const o=$("#nav").classList.toggle("open");$("#menu").setAttribute("aria-expanded",o)};
-addEventListener("hashchange",()=>{$("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false");route()});route();
+const closeMenu=()=>{$("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false")};
+// links used to look like /#/docs/install: send those to the page's own address
+const oldLink=()=>{if(location.hash.startsWith("#/"))history.replaceState(null,"",location.hash.slice(1))};
+addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target)return;
+const u=new URL(a.href);if(u.origin!==location.origin||u.hash||/\.[a-z0-9]+$/i.test(u.pathname))return;
+e.preventDefault();if(u.pathname!==location.pathname)history.pushState(null,"",u.pathname);closeMenu();route()});
+addEventListener("popstate",()=>{closeMenu();route()});
+addEventListener("hashchange",()=>{if(location.hash.startsWith("#/")){oldLink();closeMenu();route()}});
+oldLink();route();
 </script>
 </body></html>
