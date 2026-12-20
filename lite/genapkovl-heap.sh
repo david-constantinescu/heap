@@ -20,7 +20,8 @@ sed 's|^tty1::.*|tty1::respawn:/sbin/agetty --autologin heap --noclear tty1 linu
 # the packages (the live system installs what "world" lists from the apks on the medium before it starts)
 grep -v '^#' /home/build/packages.txt > "$tmp/etc/apk/world"
 for s in devfs dmesg modloop udev udev-trigger udev-settle; do rc_add "$s" sysinit; done
-for s in modules sysctl hostname bootmisc swclock syslog; do rc_add "$s" boot; done
+# hwclock, not swclock: swclock sets the date from a file's age and overrode the computer's clock
+for s in modules sysctl hostname bootmisc hwclock syslog; do rc_add "$s" boot; done
 for s in dbus elogind seatd polkit networkmanager chronyd crond keyd heap-zram local heap-update; do rc_add "$s" default; done
 for s in mount-ro killprocs savecache; do rc_add "$s" shutdown; done
 

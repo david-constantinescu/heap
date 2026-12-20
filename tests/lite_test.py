@@ -298,5 +298,23 @@ class Heap(unittest.TestCase):
         self.assertIn("apk search -v -d htop", self.calls())
 
 
+class BootFixes(unittest.TestCase):
+    def read(self, path):
+        with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_sign_in_uses_a_login_with_pam(self):
+        self.assertIn("\nutil-linux-login\n", self.read("lite/packages.txt"))
+
+    def test_the_clock_comes_from_the_hardware(self):
+        lines = [l for l in self.read("lite/genapkovl-heap.sh").splitlines() if not l.startswith("#")]
+        self.assertIn("hwclock", "\n".join(lines))
+        self.assertNotIn("swclock", "\n".join(lines))
+
+    def test_no_installer_without_an_install_engine(self):
+        self.assertNotIn("heap-installer", self.read("lite/files/etc/xdg/labwc/autostart"))
+        self.assertNotIn("heap-installer", self.read("lite/install-files.sh"))
+
+
 if __name__ == "__main__":
     unittest.main()
