@@ -85,9 +85,16 @@ def desktop_entry(key, app):
 def add(key):
     fetch_icon(key, apps()[key])
     path = entry_path(key)
+    entry = desktop_entry(key, apps()[key])
+    try:
+        with open(path, encoding="utf-8") as handle:
+            if handle.read() == entry:
+                return  # an untouched file keeps the app grid from starting over
+    except OSError:
+        pass
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(desktop_entry(key, apps()[key]))
+        handle.write(entry)
 
 
 def remove(key):
@@ -99,6 +106,7 @@ def remove(key):
 
 def refresh():
     for key, app in apps().items():
+        fetch_icon(key, app)  # all of them, so the Store can show them before an app is added
         if os.path.exists(entry_path(key)):
             add(key)
 
