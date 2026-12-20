@@ -23,7 +23,7 @@ A free Linux distribution with a macOS-like desktop and a server that manages it
 | Fedora server | [heapos-fedora-server](https://github.com/david-constantinescu/heapos-fedora-server) |
 | Lite, for old computers | [`lite/`](lite) in this repository |
 
-HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer erases the disk you choose, so back up first.
+HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer can erase a disk, use its free space beside another system, or replace one partition. Back up first: installing beside another system is new and has had less testing.
 
 ## Drivers and getting online
 
@@ -72,8 +72,10 @@ HeapOS has been installed in full on real hardware, but not on every kind of com
 1. Write the ISO to a USB stick (balenaEtcher, or `dd`). Everything on the stick is erased.
 2. Boot the computer from it (on a Mac, hold Option). UEFI only, Secure Boot off.
 3. HeapOS starts from the stick with the installer open. "Try HeapOS first" lets you check Wi-Fi,
-   sound and screen. The installer asks for language, network, drive and your account. It erases the whole
-   drive you pick (no dual boot) and needs an internet connection.
+   sound and screen. The installer asks for language, network, drive and your account. On the drive you pick it can erase
+   everything, install alongside in unused space, or replace one partition; other systems stay in the start-up menu.
+   Shrinking a partition to make room is not offered: do that first, for example in Windows Disk Management.
+   It needs an internet connection.
 
 A text installer is on Ctrl+Alt+F2: `heap-install`.
 
