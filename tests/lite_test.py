@@ -315,6 +315,15 @@ class BootFixes(unittest.TestCase):
         self.assertNotIn("heap-installer", self.read("lite/files/etc/xdg/labwc/autostart"))
         self.assertNotIn("heap-installer", self.read("lite/install-files.sh"))
 
+    def test_the_browser_is_on_the_disc_but_not_installed_at_start(self):
+        world = self.read("lite/packages.txt").split()
+        extra = self.read("lite/packages-extra.txt").split()
+        for name in ("firefox", "webkit2gtk-6.0"):
+            self.assertNotIn(name, world)
+            self.assertIn(name, extra)
+        self.assertIn("packages-extra.txt", self.read("lite/mkimg.heap.sh"))
+        self.assertIn("MemTotal", self.read("lite/files/etc/local.d/30-heap-extras.start"))
+
 
 if __name__ == "__main__":
     unittest.main()
