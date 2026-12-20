@@ -1,10 +1,29 @@
 # HeapOS
 
-A personal Linux system built on NixOS, with its own desktop (on Hyprland), installer, store,
-search, settings and automatic updates. The ISO is a live desktop with the installer on it.
+A free Linux distribution with a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a Lite edition on Alpine for old computers.
 
-Parked for later: a server edition without a GUI (`heap-server` still in the flake, not offered by
-the installer) and a Fedora-based version.
+**[Website](https://os.soft-hoarders.com)** · **[Download](https://os.soft-hoarders.com/download)** · **[Documentation](https://os.soft-hoarders.com/docs)** · **[Guides](https://os.soft-hoarders.com/guides)**
+
+![HeapOS search answering a request to make the screen darker](site/img/search.png)
+
+- **One bar at the top** with your open apps, what is playing, status and the clock.
+- **Search that takes a sentence:** "make the screen darker" finds the right setting.
+- **Updates you can undo:** app updates and system upgrades are separate, and there is a rollback.
+- **Servers from a text file:** describe the machine, and the installer sets it up and joins it to a dashboard.
+
+![The HeapOS fleet dashboard](site/img/fleet.jpg)
+
+## Editions
+
+| Edition | Repository |
+| --- | --- |
+| NixOS desktop | [heapos-nix-desktop](https://github.com/david-constantinescu/heapos-nix-desktop) |
+| Fedora desktop | [heapos-fedora-desktop](https://github.com/david-constantinescu/heapos-fedora-desktop) |
+| NixOS server | [heapos-nix-server](https://github.com/david-constantinescu/heapos-nix-server) |
+| Fedora server | [heapos-fedora-server](https://github.com/david-constantinescu/heapos-fedora-server) |
+| Lite, for old computers | [`lite/`](lite) in this repository |
+
+HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer erases the disk you choose, so back up first.
 
 ## Drivers and getting online
 
