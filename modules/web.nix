@@ -17,6 +17,8 @@ let
       value = { installation_mode = "normal_installed"; install_url = install a; };
     }) addons);
     Preferences."media.ffmpeg.vaapi.enabled" = { Value = true; Status = "default"; };
+    # start with the windows and tabs of last time (still a choice in Firefox's own settings)
+    Preferences."browser.startup.page" = { Value = 3; Status = "default"; };
   };
   latest = a: "https://addons.mozilla.org/firefox/downloads/latest/${a.slug}/latest.xpi";
   # a Flatpak Firefox cannot see /nix or /etc: it has its own place for these rules

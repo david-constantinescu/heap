@@ -68,7 +68,7 @@ ACCENTS = (
 
 # the dock's options: (key, default). The dock reads the same file (apps/dock/docklib.py)
 DOCK_DEFAULTS = {"clock24": False, "date": True, "seconds": False, "player": True,
-                 "battery_percent": True}
+                 "battery_percent": True, "reopen_windows": True}
 
 
 def dock_path(env):

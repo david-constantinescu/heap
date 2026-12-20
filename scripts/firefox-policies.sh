@@ -25,7 +25,8 @@ policy() { # uBlock-address SponsorBlock-address
     "uBlock0@raymondhill.net": {"installation_mode": "normal_installed", "install_url": "$1"},
     "sponsorBlocker@ajay.app": {"installation_mode": "normal_installed", "install_url": "$2"}
   },
-  "Preferences": {"media.ffmpeg.vaapi.enabled": {"Value": true, "Status": "default"}}
+  "Preferences": {"media.ffmpeg.vaapi.enabled": {"Value": true, "Status": "default"},
+    "browser.startup.page": {"Value": 3, "Status": "default"}}
 }}
 EOF
 }

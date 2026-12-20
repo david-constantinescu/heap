@@ -117,6 +117,10 @@ def _selector(value):
     return found
 
 
+def place(value, entry):
+    """labwc does not say where windows are: apps come back where it puts them."""
+
+
 def focus(value):
     """Give a window the keyboard and bring it to the front."""
     selector = _selector(value)

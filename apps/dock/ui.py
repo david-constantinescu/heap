@@ -8,6 +8,7 @@ import docklib
 import wm as hypr
 import media
 import notes
+import session
 from menu import SystemMenu
 from panel import Panel
 from run import Follow, command
@@ -314,10 +315,68 @@ class Dock(Adw.Application):
         except GLib.Error:
             pass  # no session bus: no player
         self.events = hypr.Events(self.refresh)
+        self._reopen()
         self.installed = Gio.AppInfoMonitor.get()
         self.installed.connect("changed", lambda _m: self._reindex())
         self.refresh()
         self.window.present()
+
+    # ---- what was open last time
+
+    def _reopen(self):
+        """Open what was open before the restart, then keep the list of what is open now."""
+        self.session_file = session.path(os.environ)
+        self.placing, self.save_due, self.ending = None, None, False
+        self.keeping = not os.path.exists("/etc/heap-live")
+        if not self.keeping:
+            return
+        try:  # logind says so before anything is closed
+            self.logind = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+            self.logind.signal_subscribe(
+                "org.freedesktop.login1", "org.freedesktop.login1.Manager", "PrepareForShutdown",
+                "/org/freedesktop/login1", None, Gio.DBusSignalFlags.NONE,
+                lambda *args: setattr(self, "ending", args[5].unpack()[0]))
+        except GLib.Error:
+            pass
+        saved = session.load(self.session_file) if self.prefs["reopen_windows"] else []
+        # what is open already (something that starts by itself) is not opened a second time
+        already = docklib.group_windows(hypr.clients(), self.apps)
+        saved = [entry for entry in saved if entry["app"] not in already]
+        if session.first_start(os.environ) and saved:
+            self.placing = session.Placing(saved)
+            # one after another: an old computer starts them sooner that way
+            for turn, app_id in enumerate(session.launches(saved, self.apps.installed)):
+                GLib.timeout_add(2000 + 700 * turn, lambda a=app_id: hypr.launch(a) and False)
+            GLib.timeout_add_seconds(90, self._placed)
+        else:
+            GLib.timeout_add_seconds(15, self._save_now)
+
+    def _placed(self):
+        self.placing = None
+        GLib.timeout_add_seconds(15, self._save_now)
+        return False
+
+    def _save_soon(self):
+        """A few quiet seconds after a change: windows closing as the session ends are not recorded."""
+        if self.save_due:
+            GLib.source_remove(self.save_due)
+        self.save_due = GLib.timeout_add_seconds(5, self._save_changed)
+
+    def _save_changed(self):
+        self.save_due = None
+        self._save(self.groups)
+        return False
+
+    def _save_now(self):
+        """Every so often, for windows that were only moved or resized."""
+        groups = docklib.group_windows(hypr.clients(), self.apps)
+        if groups:  # nothing at all is saved only after a change, not because asking failed
+            self._save(groups)
+        return True
+
+    def _save(self, groups):
+        if self.keeping and not self.ending and not self.placing:
+            session.save(self.session_file, session.snapshot(groups, self.apps.installed))
 
     # ---- looks
 
@@ -441,6 +500,11 @@ class Dock(Adw.Application):
             for app_id in items:
                 self.buttons[app_id] = AppButton(self, app_id)
                 self.names.append(self.buttons[app_id])
+        if getattr(self, "placing", None):
+            for address, entry in self.placing.match(self.groups):
+                hypr.place(address, entry)
+        if getattr(self, "keeping", False):
+            self._save_soon()
         active = docklib.focused_app(self.groups)
         for app_id, button in self.buttons.items():
             button.show_state(self.groups.get(app_id, []), app_id == active)

@@ -232,7 +232,7 @@ def recording_path(home, when):
 
 # the bar's options; Settings writes them, the control center keeps its layout in the same file
 PREFS = {"clock24": False, "date": True, "seconds": False, "player": True,
-         "battery_percent": True}
+         "battery_percent": True, "reopen_windows": True}
 
 
 def prefs_path(env):

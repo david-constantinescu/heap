@@ -52,6 +52,19 @@ def close(address):
         dispatch('hl.dsp.window.close({ window = "%s" })' % _window(address))
 
 
+def place(address, entry):
+    """Put a window back on the space, at the position and in the size it had."""
+    window = _window(address)
+    if not window:
+        return
+    if isinstance(entry.get("workspace"), int):
+        dispatch('hl.dsp.window.move({ workspace = "%d", follow = false, window = "%s" })' % (entry["workspace"], window))
+    for key, what in (("size", "resize"), ("at", "move")):
+        pair = entry.get(key)
+        if isinstance(pair, list) and len(pair) == 2 and all(isinstance(n, int) for n in pair):
+            dispatch('hl.dsp.window.%s({ x = %d, y = %d, window = "%s" })' % (what, pair[0], pair[1], window))
+
+
 def launch(app_id):
     """Start an app from the compositor, so it does not inherit the dock's own environment."""
     if SAFE_ID.match(app_id):

@@ -86,7 +86,9 @@ class DockPage(Page):
                     ("seconds", "Show seconds", ""))),
                 ("Dock", "The bar along the top", (
                     ("player", "Now playing", "What is playing, in the middle"),
-                    ("battery_percent", "Battery percentage", "The number inside the battery")))):
+                    ("battery_percent", "Battery percentage", "The number inside the battery"))),
+                ("After a restart", "", (
+                    ("reopen_windows", "Reopen apps and windows", "What was open comes back when you log in"),))):
             group = self.group(title, description)
             for key, name, hint in rows:
                 switch = Adw.SwitchRow(title=name, subtitle=hint)
