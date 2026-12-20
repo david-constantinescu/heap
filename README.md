@@ -198,3 +198,7 @@ Boot the stick, and the live desktop opens a graphical installer: Wi-Fi, keyboar
 (drivers, encryption, remote access, desktop or server), then a summary. `sudo heap-install --help` shows the same
 choices as flags, for scripted or SSH installs. Wi-Fi works on the stick for the 2012 MacBook Pro. Extra
 non-free firmware can be added from the installer's Options.
+
+## Licence
+
+HeapOS is free software under the [GNU General Public License v3.0](LICENSE). Third-party software, drivers and pictures that come with it keep their own licences.
