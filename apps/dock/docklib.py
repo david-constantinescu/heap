@@ -463,13 +463,13 @@ def size_text(count):
 
 
 def rate_text(count):
-    """Bytes a second in at most four characters, for the bar: 0K, 999K, 1.2M, 35M."""
+    """Bytes a second, short, for the bar: 0 KB, 999 KB, 1.2 MB, 35 MB."""
     count /= 1024
-    for unit in ("K", "M"):
+    for unit in ("KB", "MB"):
         if count < 999.5:
-            return ("%.1f%s" if unit == "M" and count < 9.95 else "%.0f%s") % (count, unit)
+            return ("%.1f %s" if unit == "MB" and count < 9.95 else "%.0f %s") % (count, unit)
         count /= 1024
-    return "%.1fG" % count
+    return "%.1f GB" % count
 
 
 def battery_text(state):
