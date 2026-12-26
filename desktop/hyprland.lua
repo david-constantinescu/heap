@@ -21,8 +21,8 @@ if not ok2 or type(options) ~= "table" then options = {} end
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
-hl.env("XCURSOR_THEME", "Adwaita")
-hl.env("XCURSOR_SIZE", "18")
+hl.env("XCURSOR_THEME", options.cursor_theme or "Adwaita")
+hl.env("XCURSOR_SIZE", tostring(options.cursor_size or 18))
 
 -- the USB stick: the installer opens by itself, nothing locks, no first-boot guide
 local live = io.open("/etc/heap-live", "r")

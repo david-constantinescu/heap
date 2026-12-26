@@ -19,6 +19,8 @@ sed -e 's/^NAME=.*/NAME="HeapOS"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME="HeapOS (Fe
   "$root/usr/lib/os-release" > "$root/etc/os-release.new"
 mv -f "$root/etc/os-release.new" "$root/etc/os-release"
 echo fedora > "$share/edition"
+# the macOS-style pointers Settings offers
+sh "$src/scripts/get-cursors.sh" "${root:-/}"
 # what the installer reads its own settings from
 mkdir -p "$share/installer" && cp "$src/installer/authorized_keys" "$share/installer/"
 

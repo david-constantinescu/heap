@@ -9,6 +9,7 @@ share=$root/usr/share/heapos
 
 mkdir -p "$share/apps" "$share/wallpapers" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/libexec/heapos" \
   "$root/usr/share/icons/hicolor/scalable/apps" "$root/etc/xdg/heap"
+sh "$src/scripts/get-cursors.sh" "${root:-/}"   # the macOS-style pointers Settings offers
 for a in dock launcher settings store theme webapp welcome; do
   rm -rf "${share:?}/apps/$a"
   cp -r "$src/apps/$a" "$share/apps/$a"
