@@ -387,6 +387,29 @@ def battery(root="/sys/class/power_supply"):
     return None
 
 
+class Steady:
+    """The battery, with plugging in and out believed only once it has stayed that way for a moment.
+
+    A power flicker that is over within `hold` seconds never shows; the percentage is always the latest.
+    """
+
+    def __init__(self, hold=2.0):
+        self.hold, self.shown, self.since = hold, None, None
+
+    def read(self, state, now):
+        if state is None:
+            return None
+        power = (state["charging"], state["full"])
+        if self.shown is None or power == (self.shown["charging"], self.shown["full"]):
+            self.shown, self.since = state, None
+        elif self.since is None or self.since[0] != power:
+            self.since = (power, now)
+        elif now - self.since[1] >= self.hold:
+            self.shown, self.since = state, None
+        return dict(state, charging=self.shown["charging"], full=self.shown["full"],
+                    seconds=state["seconds"] if self.since is None else self.shown["seconds"])
+
+
 # ---- the hardware quick look
 
 def _text(path):

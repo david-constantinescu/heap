@@ -273,13 +273,13 @@ class Hardware(Gtk.MenuButton):
             os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons"))
         box = Gtk.Box(spacing=8)
         self.short = {}
-        # the network label is wide enough for "↓999 KB ↑999 KB", so the bar never shifts
+        # the network label has room for "↓999 KB ↑999 KB" (narrower letters than average), so the bar never shifts
         for key, icon, width in (("cpu", "heap-cpu-symbolic", 4),
-                                 ("memory", "heap-memory-symbolic", 4), ("net", None, 15)):
+                                 ("memory", "heap-memory-symbolic", 4), ("net", None, 13)):
             part = Gtk.Box(spacing=4)
             if icon:
                 part.append(Gtk.Image.new_from_icon_name(icon))
-            value = Gtk.Label(width_chars=width, xalign=0)
+            value = Gtk.Label(width_chars=width, xalign=1 if key == "net" else 0)
             value.add_css_class("numeric")
             part.append(value)
             box.append(part)

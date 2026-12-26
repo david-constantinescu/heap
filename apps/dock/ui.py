@@ -164,6 +164,7 @@ class Status(Gtk.Button):
         self.bluetooth.set_visible(False)
         self.sound = Gtk.Image.new_from_icon_name("audio-volume-high-symbolic")
         self.battery = Battery()
+        self.power, self.power_shown = docklib.Steady(), None
         for widget in (self.network, self.bluetooth, self.sound, self.battery):
             box.append(widget)
         self.set_child(box)
@@ -176,9 +177,17 @@ class Status(Gtk.Button):
         self.watches = [Follow(["nmcli", "monitor"], lambda _line: True, self.show_network),
                         Follow(["pactl", "subscribe"], docklib.sound_event, self.show_sound)]
         GLib.timeout_add_seconds(30, self._tick)
+        GLib.timeout_add(500, self._power)  # the cable: looked at often, believed after it holds (docklib.Steady)
 
     def _tick(self):
         self.refresh()
+        return True
+
+    def _power(self):
+        state = self.power.read(docklib.battery(), time.monotonic())
+        if state != self.power_shown:
+            self.power_shown = state
+            self.battery.set_state(state)
         return True
 
     def refresh(self):
@@ -186,7 +195,7 @@ class Status(Gtk.Button):
         self.show_sound()
         command(["bluetoothctl", "devices", "Connected"],
                 lambda ok, out, _e: self.bluetooth.set_visible(ok and out.startswith("Device ")))
-        self.battery.set_state(docklib.battery())
+        self._power()
         system.SWITCHES["record"].read(lambda on, _words, _there: self.recording.set_visible(on))
 
     def show_network(self):
