@@ -1,5 +1,6 @@
 """The dock window."""
 import os
+import signal
 import time
 
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk, Gtk4LayerShell as Layer, Pango
@@ -18,6 +19,19 @@ from widgets import Battery, Dots, Hardware, Marquee, Progress, icon_button
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAME_LENGTH = 14
+
+
+def force_quit(windows):
+    """Kill the processes that own these windows. A window with no process number is only asked to close."""
+    for window in windows:
+        pid = window.get("pid") or 0
+        if pid > 1 and pid != os.getpid():
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                hypr.close(window["address"])
+        else:
+            hypr.close(window["address"])
 
 
 class AppButton(Gtk.Button):
@@ -83,6 +97,7 @@ class AppButton(Gtk.Button):
     def menu(self):
         popover = Gtk.Popover(has_arrow=False)
         popover.add_css_class("panel")
+        popover.add_css_class("app-menu")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         popover.set_child(box)
 
@@ -105,7 +120,8 @@ class AppButton(Gtk.Button):
         if self.dock.apps.installed(self.app_id):
             item("New Window", lambda: hypr.launch(self.app_id))
         if windows:
-            item("Quit", lambda: [hypr.close(w["address"]) for w in windows])
+            # ends the app at once, hung or not (unsaved work is lost); Super+Q is still the polite quit
+            item("Force Quit", lambda: force_quit(windows))
         popover.set_parent(self)
         popover.connect("closed", lambda p: GLib.idle_add(p.unparent))
         popover.popup()

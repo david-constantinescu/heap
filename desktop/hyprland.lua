@@ -78,6 +78,7 @@ hl.config({
       scroll_factor = options.scroll_speed or 1.0,
     },
   },
+  cursor = { no_warps = true }, -- the pointer stays where it is when another window is switched to
   ecosystem = { no_update_news = true, no_donation_nag = true }, -- no text splashes at the bottom of the screen
   misc = { disable_splash_rendering = true, disable_hyprland_logo = true, force_default_wallpaper = 0, focus_on_activate = true },
 })
@@ -106,6 +107,8 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = ms(1.2), bezier =
 hl.animation({ leaf = "workspaces",  enabled = true, speed = ms(3.6), bezier = "macOut", style = "slide" })
 
 hl.window_rule({ name = "float-all", match = { class = ".*" }, float = true })
+-- an app asking to be maximized gets Hyprland's border drawn around it, a strip under the dock: not heeded
+hl.window_rule({ name = "no-app-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 -- new windows fill the screen under the dock; all stay that size however many are open
 if options.open_full ~= false then
   hl.window_rule({

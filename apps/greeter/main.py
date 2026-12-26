@@ -31,8 +31,12 @@ AVATAR_COLOURS = ("#0a84ff", "#bf5af2", "#ff9f0a", "#30d158", "#ff375f", "#64d2f
 
 
 def numlock(what):
+    """Waited for: the greeter quits right after "end", which would take a helper still running with it."""
     if shutil.which("heap-numlock"):
-        subprocess.Popen(["heap-numlock", what])
+        try:
+            subprocess.run(["heap-numlock", what, str(os.getpid())], timeout=5, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
 
 
 def read_passwd():

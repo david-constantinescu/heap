@@ -121,6 +121,11 @@ in {
   # hyprlock switches this on by itself; hyprland.lua starts hypridle instead, and not on the USB stick
   services.hypridle.enable = lib.mkForce false;
   programs.dconf.enable = true;
+  # Alt+Left and Alt+Right in a terminal jump from space to space (Ctrl goes by word)
+  programs.bash.interactiveShellInit = ''
+    bind '"\e[1;3D": vi-backward-bigword'
+    bind '"\e[1;3C": vi-forward-bigword'
+  '';
   # no close, minimise or maximise buttons in apps that draw their own window frame
   programs.dconf.profiles.user.databases = [
     { settings."org/gnome/desktop/wm/preferences".button-layout = ":"; }

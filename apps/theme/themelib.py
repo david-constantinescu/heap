@@ -325,12 +325,22 @@ def _view(theme):
 # No title bars, in any app, whenever it is installed. GTK draws them itself (the window manager draws none), so the
 # user's stylesheet, which every GTK app reads, pushes them out of sight. Pop-up dialogs keep theirs: the Open, Save
 # and Cancel buttons live there. A window that needs its bar (setup assistants) gives it the class "keep".
+# (the :not(.keep) on the dialog lines is what makes them outweigh the line that hides)
 NO_TITLE_BARS_3 = ("headerbar:not(.keep), .titlebar:not(.keep) { margin-top: -47px; opacity: 0; }\n"
-                   "dialog headerbar, .dialog headerbar, dialog .titlebar, .dialog .titlebar, messagedialog .titlebar "
-                   "{ margin-top: 0; opacity: 1; }\n")
-NO_TITLE_BARS_4 = ("headerbar:not(.keep) { margin-top: -47px; opacity: 0; }\n"
-                   "dialog headerbar, window.dialog headerbar, floating-sheet headerbar, bottom-sheet headerbar "
-                   "{ margin-top: 0; opacity: 1; }\n")
+                   "dialog headerbar:not(.keep), .dialog headerbar:not(.keep), dialog .titlebar:not(.keep), "
+                   ".dialog .titlebar:not(.keep), messagedialog .titlebar:not(.keep) { margin-top: 0; opacity: 1; }\n")
+
+# GTK 4: the bar is made exactly as tall as what it is pulled up by (some are shorter, and left a sliver), and
+# a toolbar view's own spacing and line around it go too (Text Editor showed them as a strip).
+NO_TITLE_BARS_4 = ("headerbar:not(.keep) { min-height: 47px; margin-top: -47px; padding-top: 0; padding-bottom: 0; "
+                   "border-width: 0; opacity: 0; }\n"
+                   "dialog headerbar:not(.keep), window.dialog headerbar:not(.keep), floating-sheet headerbar:not(.keep), "
+                   "bottom-sheet headerbar:not(.keep) "
+                   "{ min-height: 47px; margin-top: 0; opacity: 1; }\n"
+                   "toolbarview > .top-bar .collapse-spacing { padding-top: 0; padding-bottom: 0; }\n"
+                   "toolbarview > .top-bar { box-shadow: none; border-bottom-width: 0; }\n"
+                   "dialog toolbarview > .top-bar .collapse-spacing, floating-sheet toolbarview > .top-bar .collapse-spacing, "
+                   "bottom-sheet toolbarview > .top-bar .collapse-spacing { padding-top: 3px; padding-bottom: 3px; }\n")
 
 
 def gtk3_css(theme):

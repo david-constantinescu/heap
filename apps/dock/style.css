@@ -29,6 +29,8 @@ window.dock menubutton.hardware > button { padding: 4px 4px 4px 8px; margin: 0 0
 .media .art { border-radius: 6px; }
 .media .time { font-size: 9px; min-height: 0; margin: -1px 0; font-feature-settings: "tnum"; opacity: 0.75; }
 
+/* the menu a right click on an app opens: rows do not turn gray under the pointer */
+window.dock popover.app-menu button:hover, window.dock popover.app-menu button:active { background: none; }
 popover.panel > contents { border-radius: 16px; padding: 10px; background: #2a2a2d; color: #f2f2f7; }
 /* the control center floats just under the bar, round on every corner */
 window.control-center { background: #2a2a2d; color: #f2f2f7; padding: 10px; border-radius: 16px;
