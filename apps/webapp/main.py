@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # pages that stay inside the window; anything else opens in the web browser
@@ -116,6 +117,57 @@ CHROME = """/* Managed by HeapOS. Delete this line to keep your own edits. */
 """
 
 
+def progress_helper(key, profile):
+    """Apple Music never says how far into a song it is. An add-on of our own does, so the dock can show it.
+    It is not signed by Mozilla, so it takes switching the signature check off in this one profile: only for
+    someone who asked, with the file ~/.config/heap/apple-music-progress."""
+    if key != "apple-music":
+        return {}
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    target = os.path.join(profile, "extensions", "music-progress@heapos.org.xpi")
+    if not os.path.exists(os.path.join(config, "heap", "apple-music-progress")):
+        if os.path.exists(target):
+            os.remove(target)
+        return {"xpinstall.signatures.required": True}
+    source = os.path.join(os.path.dirname(os.path.abspath(__file__)), "music-progress")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with zipfile.ZipFile(target, "w") as archive:
+        for name in ("manifest.json", "progress.js", "rest.js"):
+            with open(os.path.join(source, name), "rb") as handle:  # a fixed date: the same add-on every start
+                archive.writestr(zipfile.ZipInfo(name), handle.read())
+    return {"xpinstall.signatures.required": False, "extensions.autoDisableScopes": 0,
+            "extensions.startupScanScopes": 1}
+
+
+# Apple Music shows no advertising to block, and these two alone held 650 MB there (measured). Off in its own
+# profile only; Bitwarden stays, for signing in.
+NOT_FOR_MUSIC = ("uBlock0@raymondhill.net", "sponsorBlocker@ajay.app")
+LEAN = {"dom.ipc.processPrelaunch.enabled": False, "browser.ml.enable": False,
+        "browser.sessionhistory.max_total_viewers": 0, "browser.cache.memory.capacity": 32768}
+
+
+def quiet_addons(profile):
+    """Switch those add-ons off, as about:addons would, while Firefox is not using the profile."""
+    if running(profile):
+        return
+    path = os.path.join(profile, "extensions.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            found = json.load(handle)
+        on = [a for a in found["addons"] if a.get("id") in NOT_FOR_MUSIC and not a.get("userDisabled")]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return  # not there yet on the very first start, or a shape we do not know: leave it
+    if not on:
+        return
+    for addon in on:
+        addon["userDisabled"], addon["active"] = True, False
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(found, handle)
+    cached = os.path.join(profile, "addonStartup.json.lz4")  # Firefox reads this first, and rebuilds it
+    if os.path.exists(cached):
+        os.remove(cached)
+
+
 def firefox_profile(key, app):
     """A profile that shows one page and no browser around it."""
     profile = os.path.join(data_home(), "heapos", key)
@@ -125,6 +177,10 @@ def firefox_profile(key, app):
              "startup.homepage_welcome_url": "", "browser.aboutwelcome.enabled": False,
              "browser.shell.checkDefaultBrowser": False, "datareporting.policy.dataSubmissionEnabled": False,
              "sidebar.revamp": False, "media.eme.enabled": True}
+    prefs.update(progress_helper(key, profile))
+    if key == "apple-music":
+        prefs.update(LEAN)
+        quiet_addons(profile)
     with open(os.path.join(profile, "user.js"), "w", encoding="utf-8") as handle:
         handle.writelines("user_pref(%s, %s);\n" % (json.dumps(k), json.dumps(v)) for k, v in prefs.items())
     css = os.path.join(profile, "chrome", "userChrome.css")
@@ -222,16 +278,10 @@ def show(key, app):
         session.connect("download-started", download)
         window = Adw.ApplicationWindow(application=application, title=app["name"], default_width=1100,
                                        default_height=750)
-        frame = Adw.ToolbarView()
-        header = Adw.HeaderBar()
-        back = Gtk.Button(icon_name="go-previous-symbolic", tooltip_text="Back")
-        back.connect("clicked", lambda _b: view.go_back())
-        header.pack_start(back)
-        frame.add_top_bar(header)
-        frame.set_content(view)
-        window.set_content(frame)
+        window.set_content(view)  # the page alone: no title bar (Alt+Left goes back)
         for name, keys, work in (("close", "<Control>w", window.close), ("quit", "<Control>q", application.quit),
-                                 ("reload", "<Control>r", view.reload)):
+                                 ("reload", "<Control>r", view.reload),
+                                 ("back", "<Alt>Left", view.go_back)):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda _a, _p, w=work: w())
             application.add_action(action)

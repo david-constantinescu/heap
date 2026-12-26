@@ -2,7 +2,7 @@
 import os
 import time
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Gtk4LayerShell as Layer, Pango
+from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk, Gtk4LayerShell as Layer, Pango
 
 import docklib
 import wm as hypr
@@ -26,6 +26,7 @@ class AppButton(Gtk.Button):
     def __init__(self, dock, app_id):
         super().__init__(valign=Gtk.Align.CENTER)
         self.dock, self.app_id = dock, app_id
+        self.shift, self.sliding = 0.0, None  # drawn this far from its place (dragging); the animation back
         self.add_css_class("app")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.dots = Dots()
@@ -45,6 +46,30 @@ class AppButton(Gtk.Button):
             click = Gtk.GestureClick(button=button)
             click.connect("pressed", lambda _g, _n, _x, _y, act=action: act())
             self.add_controller(click)
+
+    def do_snapshot(self, snapshot):
+        snapshot.save()
+        snapshot.translate(Graphene.Point().init(self.shift, 0))
+        Gtk.Button.do_snapshot(self, snapshot)
+        snapshot.restore()
+
+    def set_shift(self, x):
+        self.shift = x
+        self.queue_draw()
+
+    def hold_at(self, x):
+        """Under the pointer while dragged: no animation."""
+        if self.sliding:
+            self.sliding.pause()
+            self.sliding = None
+        self.set_shift(x)
+
+    def slide_from(self, x):
+        """Drawn x away from its place, then eased into it (not at all if animations are turned off)."""
+        self.hold_at(x)
+        self.sliding = Adw.TimedAnimation.new(self, x, 0, 180, Adw.CallbackAnimationTarget.new(self.set_shift))
+        self.sliding.set_easing(Adw.Easing.EASE_OUT_CUBIC)
+        self.sliding.play()
 
     def show_state(self, windows, focused):
         self.dots.set_count(docklib.dots(windows))
@@ -95,21 +120,12 @@ class NowPlaying(Gtk.Box):
         self.state, self.art_url, self.player = None, None, None
         self.wanted = True  # Settings can keep the player out of the bar
         self.art = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
-        self.art.set_pixel_size(34)
+        self.art.set_pixel_size(28)
         self.art.set_overflow(Gtk.Overflow.HIDDEN)
         self.art.add_css_class("art")
         self.append(self.art)
-        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=240)
-        top = Gtk.Box(spacing=2)
-        self.title = Marquee(170)
-        top.append(self.title)
-        self.previous = icon_button("media-skip-backward-symbolic", "Previous",
-                                    lambda: self.player.send("Previous"))
-        self.play = icon_button("media-playback-start-symbolic", "Play or pause",
-                                lambda: self.player.send("PlayPause"))
-        self.next = icon_button("media-skip-forward-symbolic", "Next", lambda: self.player.send("Next"))
-        for button in (self.previous, self.play, self.next):
-            top.append(button)
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=240, valign=Gtk.Align.CENTER)
+        self.title = Marquee(240)
         bottom = Gtk.Box(spacing=6)
         self.elapsed = Gtk.Label()
         self.length = Gtk.Label()
@@ -118,8 +134,9 @@ class NowPlaying(Gtk.Box):
             bottom.append(widget)
         self.elapsed.add_css_class("time")
         self.length.add_css_class("time")
-        column.append(top)
+        column.append(self.title)
         column.append(bottom)
+        self.timeline = bottom
         self.append(column)
 
     def show_state(self, state):
@@ -129,12 +146,10 @@ class NowPlaying(Gtk.Box):
             return
         self.title.set_text(state["title"])
         self.title.set_moving(state["playing"])
-        self.play.set_icon_name("media-playback-%s-symbolic" % ("pause" if state["playing"] else "start"))
-        self.previous.set_sensitive(state["previous"])
-        self.next.set_sensitive(state["next"])
         length = state["length"]
+        self.timeline.set_visible(length > 0)  # no length, no bar: a stuck 0:00 would be made up
         self.elapsed.set_label(docklib.clock_time(state["position"]))
-        self.length.set_label(docklib.clock_time(length) if length else "--:--")
+        self.length.set_label(docklib.clock_time(length))
         self.progress.set_share(state["position"] / length if length else 0)
         if state["art"] != self.art_url:
             self.art_url = url = state["art"]
@@ -232,6 +247,8 @@ class Dock(Adw.Application):
         super().__init__(application_id="org.heapos.Dock")
         self.apps = docklib.Apps(os.environ)
         self.groups, self.seen, self.shown, self.buttons = {}, [], None, {}
+        self.order = docklib.load_order(docklib.order_path(os.environ))
+        self.dragged, self.pointer = None, None  # the app being moved by hand; the pointer over the names
         self.window = None
 
     def do_startup(self):
@@ -242,13 +259,72 @@ class Dock(Adw.Application):
                           ("switch-prev", lambda: self.switcher.move(-1)),
                           ("switch-commit", lambda: self.switcher.commit()),
                           ("switch-windows", self.cycle_windows),
-                          ("quit-app", self.quit_app)):
+                          ("quit-app", self.quit_app),
+                          ("grab-app", self.grab_app), ("drop-app", self.drop_app)):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda _a, _p, act=run: self.window and act())
             self.add_action(action)
         action = Gio.SimpleAction.new("open-number", GLib.VariantType.new("i"))
         action.connect("activate", lambda _a, number: self.open_number(number.get_int32()))
         self.add_action(action)
+
+    # ---- moving an app along the bar: Super and drag. Hyprland keeps the click for itself (Super moves
+    # windows), so it says when the drag starts and ends; the pointer is followed here.
+
+    def _widths(self):
+        widths = {}
+        for app_id, button in self.buttons.items():
+            ok, bounds = button.compute_bounds(self.names)  # where it belongs, whatever it is drawn at
+            widths[app_id] = bounds.get_width() if ok else 0
+        return widths
+
+    def grab_app(self):
+        self.drop_app()
+        if self.pointer is None:
+            return
+        start, widths = 0, self._widths()
+        for app_id in self.shown or []:
+            if start <= self.pointer < start + widths[app_id]:
+                self.dragged, self.hold = app_id, self.pointer - start
+                self.buttons[app_id].add_css_class("dragged")
+                return
+            start += widths[app_id]
+
+    def drop_app(self):
+        if self.dragged is None:
+            return
+        button = self.buttons.get(self.dragged)
+        if button:
+            button.remove_css_class("dragged")
+            button.slide_from(button.shift)
+        self.dragged = None
+        self.order = docklib.save_order(docklib.order_path(os.environ), self.order, self.shown or [])
+
+    def _pointed(self, x):
+        self.pointer = x
+        if self.dragged not in self.buttons:
+            return
+        widths = self._widths()
+        others = [a for a in self.shown if a != self.dragged]
+        left = max(0, min(x - self.hold, sum(widths[a] for a in others)))  # it stays within the row
+        items = docklib.move(self.shown, self.dragged, docklib.nearest_place([widths[a] for a in others], left))
+        starts = lambda order: {a: sum(widths[b] for b in order[:n]) for n, a in enumerate(order)}
+        now = starts(items)
+        if items != self.shown:
+            before = starts(self.shown)
+            self.seen[:], self.shown = items, list(items)
+            place = items.index(self.dragged)
+            self.names.reorder_child_after(self.buttons[self.dragged],
+                                           self.buttons[items[place - 1]] if place else None)
+            for app_id in others:  # the ones that made room glide to their new places
+                button = self.buttons[app_id]
+                if before[app_id] != now[app_id]:
+                    button.slide_from(before[app_id] + button.shift - now[app_id])
+        self.buttons[self.dragged].hold_at(left - now[self.dragged])
+
+    def _left(self, *_):
+        self.pointer = None
+        self.drop_app()
 
     def open_number(self, number):
         """Super+1, 2, 3...: that name on the bar. Again goes through the app's windows."""
@@ -293,6 +369,11 @@ class Dock(Adw.Application):
         self.system_menu = SystemMenu()
         left.append(self.system_menu)
         self.names = Gtk.Box()
+        follow = Gtk.EventControllerMotion()
+        follow.connect("enter", lambda _c, x, _y: self._pointed(x))
+        follow.connect("motion", lambda _c, x, _y: self._pointed(x))
+        follow.connect("leave", self._left)
+        self.names.add_controller(follow)
         # asks for no width of its own, so each side gets exactly half of what the player leaves, and with
         # very many apps open the names scroll instead of pushing the player off centre
         self.scroller = Gtk.ScrolledWindow(child=self.names, hexpand=True, vscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -500,7 +581,7 @@ class Dock(Adw.Application):
 
     def refresh(self):
         self.groups = docklib.group_windows(hypr.clients(), self.apps)
-        items = docklib.dock_items(self.groups, self.seen)
+        items = docklib.dock_items(self.groups, self.seen, self.order)
         if items != self.shown:
             self.shown = items
             while (child := self.names.get_first_child()) is not None:

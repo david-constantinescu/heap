@@ -154,6 +154,9 @@ in {
   services.power-profiles-daemon.enable = lib.mkDefault true; # Low Power Mode in the control center
   # GTK would draw with Vulkan, which is incomplete on Intel chips of the 2012 generation
   environment.sessionVariables.GSK_RENDERER = lib.mkDefault "gl";
+  # No title bars either from toolkits that draw their own (GTK's are hidden by heap-theme's stylesheet).
+  environment.sessionVariables.QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
+  environment.sessionVariables.SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR = "0";
   services.pipewire = { enable = true; alsa.enable = true; pulse.enable = true; };
   security.rtkit.enable = true;
   services.blueman.enable = true;
@@ -216,6 +219,11 @@ in {
   environment.etc."xdg/hypr/hyprlock.conf".source = ../desktop/hyprlock.conf;
   # a starter file for personal desktop settings, copied once and never overwritten
   environment.etc."xdg/heap/hyprland-user.lua".source = ../desktop/hyprland-user.lua;
+  # Flathub apps read the same GTK stylesheet (written only if there is no override file yet)
+  systemd.tmpfiles.settings."20-heap-flatpak"."/var/lib/flatpak/overrides/global".C = {
+    mode = "0644";
+    argument = "${pkgs.writeText "flatpak-overrides" "[Context]\nfilesystems=xdg-config/gtk-3.0:ro;xdg-config/gtk-4.0:ro;\n"}";
+  };
   systemd.user.tmpfiles.rules = [ "C %h/.config/heap/hyprland.lua 0644 - - - /etc/xdg/heap/hyprland-user.lua" ];
   environment.systemPackages = [ power screenshot clipboard apps super dock icons pkgs.yaru-theme ] ++ (with pkgs; [
     nwg-drawer gtk3 fuzzel mako swaybg swayosd hypridle

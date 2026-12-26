@@ -168,7 +168,7 @@ class Marquee(Gtk.DrawingArea):
     """One line of text that scrolls when it does not fit."""
 
     def __init__(self, width):
-        super().__init__(content_width=width, content_height=18, hexpand=True)
+        super().__init__(content_width=width, content_height=16, hexpand=True)
         self.text, self.start, self.timer, self.moving = "", 0.0, None, True
         self.set_draw_func(self._draw)
 
@@ -273,13 +273,13 @@ class Hardware(Gtk.MenuButton):
             os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons"))
         box = Gtk.Box(spacing=8)
         self.short = {}
-        # the network label has room for "↓999 KB ↑999 KB" (narrower letters than average), so the bar never shifts
+        # the network label is only as wide as its text, so it sits as close to memory as memory does to the processor
         for key, icon, width in (("cpu", "heap-cpu-symbolic", 4),
-                                 ("memory", "heap-memory-symbolic", 4), ("net", None, 13)):
+                                 ("memory", "heap-memory-symbolic", 4), ("net", None, -1)):
             part = Gtk.Box(spacing=4)
             if icon:
                 part.append(Gtk.Image.new_from_icon_name(icon))
-            value = Gtk.Label(width_chars=width, xalign=1 if key == "net" else 0)
+            value = Gtk.Label(width_chars=width, xalign=0)
             value.add_css_class("numeric")
             part.append(value)
             box.append(part)

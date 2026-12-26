@@ -145,14 +145,58 @@ def group_windows(clients, apps):
     return groups
 
 
-def dock_items(groups, seen):
+def dock_items(groups, seen, order=()):
     """App ids for the bar: what is open, in the order it first appeared.
 
     seen is a list kept by the caller between calls.
     """
     seen[:] = [a for a in seen if a in groups]
-    seen.extend(sorted(a for a in groups if a not in seen))
+    for app_id in arrange([a for a in groups if a not in seen], list(order)):
+        # before the first app already there that was placed after it
+        later = [n for n, other in enumerate(seen) if app_id in order and other in order
+                 and order.index(other) > order.index(app_id)]
+        seen.insert(later[0] if later else len(seen), app_id)
     return list(seen)
+
+
+def arrange(new, order):
+    """Apps just opened, in the places last given to them by hand; the others after, by name."""
+    return sorted(new, key=lambda a: (order.index(a) if a in order else len(order), a))
+
+
+def order_path(env):
+    return os.path.join(os.path.dirname(prefs_path(env)), "dock-order.json")
+
+
+def load_order(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            found = json.load(handle)
+        return [a for a in found if isinstance(a, str)] if isinstance(found, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def save_order(path, order, shown):
+    """The places on the bar now, then the apps that were placed before and are closed at the moment."""
+    order = list(shown) + [a for a in order if a not in shown]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(order, handle)
+    return order
+
+
+def nearest_place(widths, left):
+    """The place among apps of these widths whose start is closest to where the dragged one's left edge is."""
+    starts = [sum(widths[:n]) for n in range(len(widths) + 1)]
+    return min(range(len(starts)), key=lambda n: abs(starts[n] - left))
+
+
+def move(items, item, place):
+    """items with item moved to a place (0 is the first)."""
+    rest = [a for a in items if a != item]
+    place = max(0, min(place, len(rest)))
+    return rest[:place] + [item] + rest[place:]
 
 
 def numbered(items, number):

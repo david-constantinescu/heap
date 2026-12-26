@@ -322,12 +322,24 @@ def _view(theme):
     return colors
 
 
+# No title bars, in any app, whenever it is installed. GTK draws them itself (the window manager draws none), so the
+# user's stylesheet, which every GTK app reads, pushes them out of sight. Pop-up dialogs keep theirs: the Open, Save
+# and Cancel buttons live there. A window that needs its bar (setup assistants) gives it the class "keep".
+NO_TITLE_BARS_3 = ("headerbar:not(.keep), .titlebar:not(.keep) { margin-top: -47px; opacity: 0; }\n"
+                   "dialog headerbar, .dialog headerbar, dialog .titlebar, .dialog .titlebar, messagedialog .titlebar "
+                   "{ margin-top: 0; opacity: 1; }\n")
+NO_TITLE_BARS_4 = ("headerbar:not(.keep) { margin-top: -47px; opacity: 0; }\n"
+                   "dialog headerbar, window.dialog headerbar, floating-sheet headerbar, bottom-sheet headerbar "
+                   "{ margin-top: 0; opacity: 1; }\n")
+
+
 def gtk3_css(theme):
     c = _view(theme)
     return ("/* %s */\n"
             "@define-color accent_color %s;\n"
             "@define-color accent_bg_color %s;\n"
-            "@define-color accent_fg_color %s;\n") % (OWNER_NOTE, c["accent_text"], c["accent"], c["on_accent"])
+            "@define-color accent_fg_color %s;\n"
+            "%s") % (OWNER_NOTE, c["accent_text"], c["accent"], c["on_accent"], NO_TITLE_BARS_3)
 
 
 def gtk4_css(theme):
@@ -339,7 +351,8 @@ def gtk4_css(theme):
             "  --accent-fg-color: %s;\n"
             "}\n"
             "@define-color accent_bg_color %s;\n"
-            "@define-color accent_fg_color %s;\n") % (OWNER_NOTE, c["accent"], c["on_accent"], c["accent"], c["on_accent"])
+            "@define-color accent_fg_color %s;\n"
+            "%s") % (OWNER_NOTE, c["accent"], c["on_accent"], c["accent"], c["on_accent"], NO_TITLE_BARS_4)
 
 
 def dock_css(theme):
