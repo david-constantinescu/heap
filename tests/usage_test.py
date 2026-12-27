@@ -21,8 +21,8 @@ class UsageTest(unittest.TestCase):
     def test_nothing_signed_in(self):
         self.assertFalse(usage.present(self.home))
         got = usage.read(self.home)
-        self.assertIn("Not signed in", got["Claude"][1])
-        self.assertEqual(usage.short(got["OpenCode"]), "–")
+        self.assertIn("Not signed in", got["problem"])
+        self.assertEqual((usage.short(got), got["claude"], got["opencode"]), ("–", 0, 0))
 
     def test_claude(self):
         self.put(".claude/.credentials.json", {"claudeAiOauth": {"accessToken": "t", "expiresAt": 4e12}})
@@ -30,38 +30,25 @@ class UsageTest(unittest.TestCase):
                                              "seven_day": {"utilization": 7}, "seven_day_sonnet": None}
         got = usage.claude(self.home, fetch)
         self.assertEqual([w[0] for w in got], ["Session", "Weekly"])
-        self.assertEqual(usage.short((got, None, [])), "42%")
+        self.assertEqual(usage.short({"windows": got}), "42%")
 
     def test_claude_run_out(self):
         self.put(".claude/.credentials.json", {"claudeAiOauth": {"accessToken": "t", "expiresAt": 1000}})
         with self.assertRaises(usage.Problem):
             usage.claude(self.home, lambda *a: self.fail("must not ask"))
 
-    def test_opencode_go(self):
-        self.put(".local/share/opencode/auth.json", {"opencode-go": {"type": "api", "key": "k"}, "openai": {"key": "no"}})
-        asked = []
-
-        def fetch(url, token, headers):
-            asked.append((url, token))
-            return {"usage": {"rolling": {"percent": 5, "resetsAt": 1900000000}, "weekly": {"percent": 120}}}
-
-        got = usage.opencode(self.home, fetch)
-        self.assertEqual(asked, [(usage.OPENCODE_URL, "k")])
-        self.assertEqual([(w[0], w[1]) for w in got], [("Session", 5.0), ("Weekly", 100.0)])
-
-    def test_history(self):
+    def test_today(self):
         now = 1800000000.0
-        for name, at, used in (("a", now - 60, 100), ("b", now - 86400, 2000), ("a", now - 60, 100)):
-            path = os.path.join(self.home, ".claude", "projects", "p", "%s%d.jsonl" % (name, used))
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "a") as handle:
+        path = os.path.join(self.home, ".claude", "projects", "p", "s.jsonl")
+        os.makedirs(os.path.dirname(path))
+        with open(path, "w") as handle:
+            for name, at, used in (("a", now - 60, 100), ("a", now - 60, 140), ("b", now - 86400 * 2, 2000)):
                 stamp = usage.datetime.fromtimestamp(at).astimezone().isoformat()
                 handle.write(json.dumps({"timestamp": stamp, "requestId": name,
                                          "message": {"id": name, "usage": {"input_tokens": used}}}) + "\n")
-            os.utime(path, (now, now))
-        got = usage.history("Claude", self.home, now)
-        self.assertEqual([g[1] for g in got], [100, 2000, 2100])
-        self.assertEqual(usage.amount(1500000, 0.5), "$0.50, 1.5M tokens")
+        os.utime(path, (now, now))
+        self.assertEqual(usage.today(usage.claude_entries, self.home, now), 140)
+        self.assertEqual([usage.amount(n) for n in (8, 132212, 4100000)], ["8", "132.2k", "4.1M"])
 
     def test_resets(self):
         self.assertEqual(usage.resets(3600 + 120, now=0.1), "resets in 1 h 1 min")

@@ -1,4 +1,4 @@
-"""The dock's plan meters: two small lines in the bar, the details on a click."""
+"""The dock's Claude meter: the mark and the session's share in the bar, the rest one click away."""
 import os
 import threading
 
@@ -6,29 +6,73 @@ from gi.repository import GLib, Gtk
 
 import usage
 
-EVERY = 300  # seconds; the services turn away anything that asks much more often
+EVERY = 300  # seconds; Claude turns away anything that asks much more often
+MARK = "heap-claude-symbolic"
+
+
+def label(text, *classes, **options):
+    options.setdefault("xalign", 0)
+    widget = Gtk.Label(label=text, **options)
+    for name in classes:
+        widget.add_css_class(name)
+    return widget
+
+
+def card(title, icon=None):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    box.add_css_class("card")
+    head = Gtk.Box(spacing=8)
+    if icon:
+        head.append(Gtk.Image.new_from_icon_name(icon))
+    head.append(label(title, "tile-title"))
+    box.append(head)
+    return box
+
+
+def meter(name, used, reset):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    top = Gtk.Box(spacing=8)
+    top.append(label(name, hexpand=True))
+    top.append(label("%d%% used" % round(used), "numeric"))
+    box.append(top)
+    bar = Gtk.ProgressBar(fraction=used / 100)
+    bar.update_property([Gtk.AccessibleProperty.LABEL], [name])
+    box.append(bar)
+    if reset:
+        box.append(label(usage.resets(reset).capitalize(), "dim"))
+    return box
+
+
+def count(tokens):
+    row = Gtk.Box(spacing=6)
+    row.append(label(usage.amount(tokens), "figure", "numeric", valign=Gtk.Align.BASELINE_CENTER))
+    row.append(label("tokens today", "dim", valign=Gtk.Align.BASELINE_CENTER))
+    return row
 
 
 class UsageButton(Gtk.MenuButton):
     def __init__(self, home=None):
-        super().__init__(valign=Gtk.Align.CENTER, tooltip_text="Claude and OpenCode usage")
+        super().__init__(valign=Gtk.Align.CENTER, tooltip_text="Claude usage")
         self.home = home or os.path.expanduser("~")
         self.add_css_class("usage")
-        self.update_property([Gtk.AccessibleProperty.LABEL], ["Claude and OpenCode usage"])
+        self.update_property([Gtk.AccessibleProperty.LABEL], ["Claude usage"])
         self.busy = False
-        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.labels = {}
-        for name, _ask in usage.SERVICES:
-            label = Gtk.Label(label=name + " –", xalign=0)
-            lines.append(label)
-            self.labels[name] = label
-        self.set_child(lines)
-        self.details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.details.set_size_request(260, -1)
+        Gtk.IconTheme.get_for_display(self.get_display()).add_search_path(
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons"))
+        face = Gtk.Box(spacing=4)
+        face.append(Gtk.Image.new_from_icon_name(MARK))
+        self.share = label("–", "numeric")
+        face.append(self.share)
+        self.set_child(face)
+        self.cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.cards.set_size_request(300, -1)
         popover = Gtk.Popover(has_arrow=False)
         popover.add_css_class("panel")
-        popover.set_child(self.details)
+        popover.add_css_class("usage-panel")
+        popover.set_child(self.cards)
+        popover.connect("show", lambda _p: self.count_again())
         self.set_popover(popover)
+        self.last = None
         self.set_visible(usage.present(self.home))
         GLib.timeout_add_seconds(EVERY, self.refresh)
         self.refresh()
@@ -43,26 +87,29 @@ class UsageButton(Gtk.MenuButton):
     def _ask(self):
         GLib.idle_add(self.show_results, usage.read(self.home))
 
-    def show_results(self, results):
-        self.busy = False
-        while self.details.get_first_child():
-            self.details.remove(self.details.get_first_child())
-        for name, result in results.items():
-            windows, problem, past = result
-            self.labels[name].set_label("%s %s" % (name, usage.short(result)))
-            title = Gtk.Label(label=name, xalign=0)
-            title.add_css_class("tile-title")
-            self.details.append(title)
-            for window, used, reset in windows:
-                text = "%s: %d%% used" % (window, round(used))
-                if reset:
-                    text += ", " + usage.resets(reset)
-                self.details.append(Gtk.Label(label=text, xalign=0))
-                self.details.append(Gtk.LevelBar(min_value=0, max_value=1, value=used / 100))
-            if problem:
-                note = Gtk.Label(label=problem, xalign=0, wrap=True, max_width_chars=34)
-                note.add_css_class("dim")
-                self.details.append(note)
-            for label, tokens, dollars in past:
-                self.details.append(Gtk.Label(label="%s: %s" % (label, usage.amount(tokens, dollars)), xalign=0))
+    def count_again(self):
+        """Opening the panel: today's counts are local, so they can be fresh without asking Claude again."""
+        def work():
+            counted = {name: usage.today(entries, self.home) for name, entries in
+                       (("claude", usage.claude_entries), ("opencode", usage.opencode_entries))}
+            GLib.idle_add(lambda: self.last and self.show_results({**self.last, **counted}, False))
+        threading.Thread(target=work, daemon=True).start()
+
+    def show_results(self, result, asked=True):
+        if asked:
+            self.busy = False
+        self.last = result
+        self.share.set_label(usage.short(result))
+        while self.cards.get_first_child():
+            self.cards.remove(self.cards.get_first_child())
+        claude = card("Claude", MARK)
+        for name, used, reset in result["windows"]:
+            claude.append(meter(name, used, reset))
+        if result["problem"]:
+            claude.append(label(result["problem"], "dim", wrap=True, max_width_chars=36))
+        claude.append(count(result["claude"]))
+        self.cards.append(claude)
+        opencode = card("OpenCode")
+        opencode.append(count(result["opencode"]))
+        self.cards.append(opencode)
         return False
