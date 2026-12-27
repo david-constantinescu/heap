@@ -199,13 +199,14 @@ def remember(home, found, now=None):
 
 
 def recall(home, now=None):
-    """(windows, when they were read) from the last answer; a limit whose reset time has passed is empty again."""
+    """(windows, when they were read) from the last answer. A limit whose reset time has passed is left out:
+    the plan is shared with other computers, so what has been used since is not known."""
     now = now or time.time()
     try:
         with open(last_path(home), encoding="utf-8") as handle:
             kept = json.load(handle)
-        return ([(name, 0.0, None) if reset and reset <= now else (name, used, reset)
-                 for name, used, reset in kept["windows"]], float(kept["at"]))
+        return ([(name, used, reset) for name, used, reset in kept["windows"] if not reset or reset > now],
+                float(kept["at"]))
     except (OSError, ValueError, KeyError, TypeError):
         return [], None
 
@@ -235,7 +236,7 @@ def read(home):
 
 def short(result):
     """What the bar says: the session's share, or a dash."""
-    return "%d%%" % round(result["windows"][0][1]) if result["windows"] else "–"
+    return next(("%d%%" % round(used) for name, used, _reset in result["windows"] if name == "Session"), "–")
 
 
 def resets(at, now=None):
