@@ -43,6 +43,13 @@ app heap-welcome welcome
 app heap-webapp webapp
 app heap-preview preview
 install -Dm644 "$src/apps/preview/org.heapos.Preview.desktop" "$root/usr/share/applications/org.heapos.Preview.desktop"
+# as on a Mac, pictures and PDFs open in Preview
+mkdir -p "$root/etc/xdg"
+{ echo '[Default Applications]'
+  for kind in application/pdf image/png image/jpeg image/gif image/webp image/svg+xml image/bmp image/tiff image/heif image/avif; do
+    echo "$kind=org.heapos.Preview.desktop"
+  done
+} > "$root/etc/xdg/mimeapps.list"
 install -m755 "$src/scripts/heap-adblock" "$root/usr/bin/heap-adblock"
 /bin/sh "$src/scripts/firefox-policies.sh" "$root"
 install -m644 "$src/modules/extras.json" "$share/extras.json"

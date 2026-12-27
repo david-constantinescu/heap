@@ -161,6 +161,8 @@ gnome-sound-recorder
 snapshot
 nautilus
 sushi
+poppler-glib
+python3-pypdf
 yaru-theme
 file-roller
 gnome-text-editor

@@ -1,0 +1,56 @@
+diff -ru a/src/core/mainWindow.js b/src/core/mainWindow.js
+--- a/src/core/mainWindow.js	2026-12-27 02:41:29.153868465 +0200
++++ b/src/core/mainWindow.js	2026-12-27 02:41:29.371138450 +0200
+@@ -37,7 +37,7 @@
+         GObject.registerClass({
+             Template: 'resource:///org/gnome/NautilusPreviewer/ui/mainWindow.ui',
+             InternalChildren: [
+-                'toolbar_view', 'titlebar', 'fullscreen_button', 'mainStack', 'spinner',
++                'toolbar_view', 'titlebar', 'fullscreen_button', 'open_button', 'mainStack', 'spinner',
+             ],
+             Properties: {
+                 file: GObject.ParamSpec.object(
+@@ -150,16 +150,8 @@
+     };
+ 
+     _getDecorationLayout() {
+-        const layout_groups = Gtk.Settings.get_default().gtk_decoration_layout.split(':');
+-        const has_close = layout_groups.map(group => group.split(',').includes('close'));
+-
+-        // We only support a close button
+-        if (has_close[0])
+-            return 'close:';
+-        else if (has_close[1])
+-            return ':close';
+-        else
+-            return '';
++        // as in Quick Look: a close button at the top left, whatever other windows have
++        return 'close:';
+     }
+ 
+     /** @param {GLib.Error} error */
+@@ -316,6 +308,10 @@
+             this._file.get_uri();
+         this.set_title(title);
+ 
++        const kind = this.#fileInfo?.get_content_type();
++        const app = kind ? Gio.AppInfo.get_default_for_type(kind, false) : null;
++        this._open_button.set_label(app ? `Open with ${app.get_display_name()}` : 'Open');
++
+         this.#rendererSignals.set_target(this.#renderer);
+ 
+         if (isRendererReady(renderer)) {
+diff -ru a/src/ui/mainWindow.blp b/src/ui/mainWindow.blp
+--- a/src/ui/mainWindow.blp	2026-12-27 02:41:29.155232026 +0200
++++ b/src/ui/mainWindow.blp	2026-12-27 02:41:29.366234609 +0200
+@@ -18,8 +18,8 @@
+         }
+ 
+         [end]
+-        Button {
+-          icon-name: "detach-symbolic";
++        Button open_button {
++          label: _("Open");
+           action-name: "win.open-file";
+           tooltip-text: _("Open");
+         }

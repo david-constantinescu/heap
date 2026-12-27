@@ -174,6 +174,10 @@ in {
   services.gnome.evolution-data-server.enable = true; # calendar, contacts, reminders
   services.gvfs.enable = true;
   services.gnome.sushi.enable = true; # Space in Files previews the selected file
+  # the panel laid out like Quick Look: close and full screen on the left, "Open with …" on the right
+  nixpkgs.overlays = [ (_final: prev: {
+    sushi = prev.sushi.overrideAttrs (old: { patches = (old.patches or [ ]) ++ [ ./sushi-quicklook.patch ]; });
+  }) ];
   services.printing.enable = true;
 
   # login screen; machines with heap.autoLogin go straight to the desktop once
@@ -238,6 +242,8 @@ in {
     ((import ../lib/pyapp.nix { inherit pkgs; } {
       name = "heap-preview";
       src = ../apps/preview;
+      extraInputs = [ pkgs.poppler_gi ];
+      pythonDeps = p: [ p.pypdf p.pycairo ];
     }).overrideAttrs (old: {
       installPhase = old.installPhase + ''
         install -Dm644 ${../apps/preview/org.heapos.Preview.desktop} $out/share/applications/org.heapos.Preview.desktop
