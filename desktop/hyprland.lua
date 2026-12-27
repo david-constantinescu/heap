@@ -117,7 +117,9 @@ if options.open_full ~= false then
     size = "monitor_w monitor_h-32", move = "0 32",
   })
 end
-hl.window_rule({ name = "preview-window", match = { class = "org\\.gnome\\.NautilusPreviewer" }, center = true })
+-- the preview is large from the start, as Quick Look is: a window here keeps the size it first appears with
+hl.window_rule({ name = "preview-window", match = { class = "org\\.gnome\\.NautilusPreviewer" },
+  size = "monitor_w*0.8 monitor_h*0.85", center = true })
 hl.window_rule({ name = "password-window", match = { class = "polkit-(gnome|mate)-authentication-agent-1" }, center = true })
 
 local m = "SUPER"
