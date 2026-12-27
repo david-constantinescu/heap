@@ -37,7 +37,6 @@ hl.on("hyprland.start", function()
     "udiskie --no-tray -c /etc/xdg/udiskie/config.yml",
     "wl-paste --watch cliphist store",
     "heap-apps --daemon",
-    "heap-webapp --refresh",
   }) do
     hl.exec_cmd("uwsm app -- " .. c)
   end
@@ -51,6 +50,7 @@ hl.on("hyprland.start", function()
     if f then f:close() else idle = "/etc/xdg/hypr/hypridle.conf" end
     hl.exec_cmd("uwsm app -- hypridle -c " .. idle)
     hl.exec_cmd("uwsm app -- heap-welcome --if-first-run")
+    hl.exec_cmd("uwsm app -- heap-webapp --refresh") -- not on the stick: NixOS's has no web apps
   end
 end)
 
