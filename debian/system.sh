@@ -4,6 +4,7 @@
 set -euo pipefail
 tools=/tmp/build/tools
 install -m755 "$tools/regreet" /usr/bin/regreet
+install -m755 "$tools/nwg-drawer" /usr/bin/nwg-drawer
 cp -r "$tools/themes/." /usr/share/themes/
 
 npm install -g opencode-ai

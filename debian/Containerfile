@@ -14,11 +14,19 @@ RUN mkdir -p /out/themes && curl -fsSL https://github.com/lassekongo83/adw-gtk3/
 
 FROM ghcr.io/astral-sh/uv:latest AS uv
 
+# the app grid (see drawer.sh), compiled here for the computer the image is for
+FROM --platform=$BUILDPLATFORM docker.io/library/debian:${RELEASE} AS drawer
+ARG TARGETARCH
+COPY debian/drawer.sh modules/nwg-drawer-rank.patch /tmp/
+RUN /bin/bash /tmp/drawer.sh "$TARGETARCH"
+
 FROM docker.io/library/debian:${RELEASE} AS system
 COPY debian/repos.sh debian/packages.txt debian/packages.sh /tmp/build/
 RUN --mount=type=cache,target=/var/cache/apt/archives /bin/bash /tmp/build/packages.sh
 COPY --from=tools /out/ /tmp/build/tools/
 COPY --from=uv /uv /uvx /usr/local/bin/
+COPY --from=drawer /out/bin/ /tmp/build/tools/
+COPY --from=drawer /out/share/ /usr/share/
 # HeapOS's own files, kept apart so that changing them does not download everything again
 COPY . /tmp/heapos/
 RUN /bin/bash /tmp/heapos/debian/system.sh && rm -rf /tmp/heapos /tmp/build

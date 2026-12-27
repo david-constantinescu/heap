@@ -57,7 +57,7 @@ def logo_file(env=None):
     env = os.environ if env is None else env
     if os.path.exists("/usr/share/heapos/edition"):
         with open("/usr/share/heapos/edition", encoding="utf-8") as handle:
-            if handle.read().startswith("debian"):
+            if handle.read().startswith(("debian", "lite")):  # Lite is on Alpine, not Fedora
                 return None  # HeapOS's own heap of stones
         return os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons", "fedora-logo.svg")
     relative = "icons/hicolor/scalable/apps/nix-snowflake.svg"
