@@ -168,13 +168,16 @@ configure_system() {
     rm -f "$mnt/etc/NetworkManager/conf.d/20-heap-dns.conf" "$mnt/etc/tmpfiles.d/heap-dns.conf"
     in_target systemctl -q unmask systemd-resolved
     in_target systemctl -q enable systemd-resolved
-    in_target systemctl -q disable heap-adblock.timer || true
-    say "Removing the desktop for the server edition..."
-    # shellcheck disable=SC2046
-    in_target dnf -y -q --disablerepo='*' remove $(cat "$mnt/usr/share/heapos/desktop-packages.txt") >/dev/null
-    for f in NetworkManager openssh-server tailscale systemd-resolved; do
-      in_target rpm -q "$f" >/dev/null 2>&1 || die "Removing the desktop would have removed $f. Choose the desktop edition and report this."
-    done
+    in_target systemctl -q disable heap-adblock.timer 2>/dev/null || true
+    # only the desktop's stick has a desktop to take away again; the server's stick never had one
+    if [ -f "$mnt/usr/share/heapos/desktop-packages.txt" ]; then
+      say "Removing the desktop for the server edition..."
+      # shellcheck disable=SC2046
+      in_target dnf -y -q --disablerepo='*' remove $(cat "$mnt/usr/share/heapos/desktop-packages.txt") >/dev/null
+      for f in NetworkManager openssh-server tailscale systemd-resolved; do
+        in_target rpm -q "$f" >/dev/null 2>&1 || die "Removing the desktop would have removed $f. Choose the desktop edition and report this."
+      done
+    fi
     in_target systemctl -q set-default multi-user.target
     rm -f "$mnt/etc/systemd/system/display-manager.service"
   fi
