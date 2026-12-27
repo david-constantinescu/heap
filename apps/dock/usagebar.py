@@ -47,8 +47,9 @@ class UsageButton(Gtk.MenuButton):
         self.busy = False
         while self.details.get_first_child():
             self.details.remove(self.details.get_first_child())
-        for name, (windows, problem) in results.items():
-            self.labels[name].set_label("%s %s" % (name, usage.short((windows, problem))))
+        for name, result in results.items():
+            windows, problem, past = result
+            self.labels[name].set_label("%s %s" % (name, usage.short(result)))
             title = Gtk.Label(label=name, xalign=0)
             title.add_css_class("tile-title")
             self.details.append(title)
@@ -62,4 +63,6 @@ class UsageButton(Gtk.MenuButton):
                 note = Gtk.Label(label=problem, xalign=0, wrap=True, max_width_chars=34)
                 note.add_css_class("dim")
                 self.details.append(note)
+            for label, tokens, dollars in past:
+                self.details.append(Gtk.Label(label="%s: %s" % (label, usage.amount(tokens, dollars)), xalign=0))
         return False

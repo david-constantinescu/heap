@@ -30,7 +30,7 @@ class UsageTest(unittest.TestCase):
                                              "seven_day": {"utilization": 7}, "seven_day_sonnet": None}
         got = usage.claude(self.home, fetch)
         self.assertEqual([w[0] for w in got], ["Session", "Weekly"])
-        self.assertEqual(usage.short((got, None)), "42%")
+        self.assertEqual(usage.short((got, None, [])), "42%")
 
     def test_claude_run_out(self):
         self.put(".claude/.credentials.json", {"claudeAiOauth": {"accessToken": "t", "expiresAt": 1000}})
@@ -48,6 +48,20 @@ class UsageTest(unittest.TestCase):
         got = usage.opencode(self.home, fetch)
         self.assertEqual(asked, [(usage.OPENCODE_URL, "k")])
         self.assertEqual([(w[0], w[1]) for w in got], [("Session", 5.0), ("Weekly", 100.0)])
+
+    def test_history(self):
+        now = 1800000000.0
+        for name, at, used in (("a", now - 60, 100), ("b", now - 86400, 2000), ("a", now - 60, 100)):
+            path = os.path.join(self.home, ".claude", "projects", "p", "%s%d.jsonl" % (name, used))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "a") as handle:
+                stamp = usage.datetime.fromtimestamp(at).astimezone().isoformat()
+                handle.write(json.dumps({"timestamp": stamp, "requestId": name,
+                                         "message": {"id": name, "usage": {"input_tokens": used}}}) + "\n")
+            os.utime(path, (now, now))
+        got = usage.history("Claude", self.home, now)
+        self.assertEqual([g[1] for g in got], [100, 2000, 2100])
+        self.assertEqual(usage.amount(1500000, 0.5), "$0.50, 1.5M tokens")
 
     def test_resets(self):
         self.assertEqual(usage.resets(3600 + 120, now=0.1), "resets in 1 h 1 min")
