@@ -176,7 +176,14 @@ in {
   services.gnome.sushi.enable = true; # Space in Files previews the selected file
   # the panel laid out like Quick Look: close and full screen on the left, "Open with …" on the right
   nixpkgs.overlays = [ (_final: prev: {
-    sushi = prev.sushi.overrideAttrs (old: { patches = (old.patches or [ ]) ++ [ ./sushi-quicklook.patch ]; });
+    sushi = prev.sushi.overrideAttrs (old: { patches = (old.patches or [ ]) ++ [ ./sushi-quicklook.patch ]; }
+      # ARM images are built under emulation, where g-ir-scanner's Python does not load setuptools
+      # and so has no distutils: hand it over on PYTHONPATH (ARM only, so x86 builds stay as they are)
+      // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isAarch64 (
+        let
+          site = "${prev.python3.pkgs.setuptools}/${prev.python3.sitePackages}";
+          distutils = prev.runCommand "distutils-shim" { } "mkdir $out; ln -s ${site}/setuptools/_distutils $out/distutils";
+        in { env = (old.env or { }) // { PYTHONPATH = "${distutils}:${site}:${site}/setuptools/_vendor"; }; }));
   }) ];
   services.printing.enable = true;
 
