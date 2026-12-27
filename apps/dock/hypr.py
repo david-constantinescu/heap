@@ -36,6 +36,30 @@ def dispatch(lua):
         pass
 
 
+DESKTOP = 99  # a workspace nothing is put on: going there shows the bare desktop
+_before = [1]
+
+
+def active_workspace(run=subprocess.run):
+    try:
+        done = run(["hyprctl", "activeworkspace", "-j"], capture_output=True, text=True, timeout=3)
+        return int(json.loads(done.stdout)["id"])
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+        return None
+
+
+def show_desktop():
+    """Away to the empty workspace, or back to where the apps are. No window is moved or closed."""
+    here = active_workspace()
+    if here is None:
+        return
+    if here == DESKTOP:
+        dispatch('hl.dsp.focus({ workspace = "%d" })' % _before[0])
+    else:
+        _before[0] = here
+        dispatch('hl.dsp.focus({ workspace = "%d" })' % DESKTOP)
+
+
 def _window(address):
     return "address:" + address if SAFE_ID.match(address) else ""
 

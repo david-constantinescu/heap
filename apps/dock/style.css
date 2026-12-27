@@ -15,7 +15,11 @@ window.dock button:hover { background: alpha(@bar_fg, 0.10); }
 window.dock button:focus-visible { outline: 2px solid @accent_text; outline-offset: -2px; }
 window.dock separator { margin: 10px 5px; background: alpha(@bar_fg, 0.22); min-width: 1px; }
 
-window.dock button.system { padding: 6px 10px; margin: 0 6px 0 8px; }
+window.dock button.system { padding: 6px 10px; margin: 0 6px 0 0; }
+window.dock button.corner { min-width: 8px; padding: 0; margin: 0; border: none; border-radius: 0; background: none; }
+window.dock button.corner:hover { background: none; }
+window.dock menubutton.usage > button { padding: 1px 6px; margin: 0 2px; }
+window.dock menubutton.usage label { font-size: 10px; min-height: 13px; font-feature-settings: "tnum"; }
 window.dock button.app { padding: 3px 6px 0 6px; }
 window.dock button.app.dragged { background: alpha(@accent, 0.35); }
 window.dock button.app label.bold { font-weight: 700; }

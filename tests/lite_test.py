@@ -48,7 +48,7 @@ def windows_with_active(app):
     def run(argv, **kw):
         asked.append(argv)
         selector = argv[3]
-        return Done(0 if selector == r"app_id:^%s$" % app else 1)
+        return Done(0 if selector == "app_id:%s" % app else 1)
     labwc.active(windows, run)
     return windows, asked
 
@@ -67,7 +67,7 @@ class Parse(unittest.TestCase):
     def test_the_active_window_is_asked_of_wlrctl(self):
         windows, asked = windows_with_active("thunar")
         self.assertEqual([w["activated"] for w in windows], [False, True, False, False])
-        self.assertEqual(asked[0][:4], ["wlrctl", "toplevel", "find", r"app_id:^foot$"])
+        self.assertEqual(asked[0][:4], ["wlrctl", "toplevel", "find", "app_id:foot"])
         self.assertEqual(len(asked), 2)  # it stops at the one that has the keyboard
 
 
@@ -128,9 +128,9 @@ class Commands(unittest.TestCase):
         labwc.focus(labwc.address("org.gnome.Foo", "A (1) [x]"))
         labwc.close(labwc.address("foot", ""))
         self.assertEqual(self.calls[0][:3], ["wlrctl", "toplevel", "focus"])
-        self.assertEqual(self.calls[0][3], r"app_id:^org\.gnome\.Foo$")
-        self.assertEqual(self.calls[0][4], r"title:^A\ \(1\)\ \[x\]$")
-        self.assertEqual(self.calls[1], ["wlrctl", "toplevel", "close", "app_id:^foot$"])
+        self.assertEqual(self.calls[0][3], "app_id:org.gnome.Foo")
+        self.assertEqual(self.calls[0][4], "title:A (1) [x]")
+        self.assertEqual(self.calls[1], ["wlrctl", "toplevel", "close", "app_id:foot"])
 
     def test_no_app_no_call(self):
         labwc.focus("")

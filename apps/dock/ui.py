@@ -11,6 +11,7 @@ import media
 import notes
 import session
 from menu import SystemMenu
+from usagebar import UsageButton
 from panel import Panel
 from run import Follow, command
 import system
@@ -382,6 +383,12 @@ class Dock(Adw.Application):
 
         # three parts, as on a Mac: menu and apps, what is playing in the very middle, then the rest
         left = Gtk.Box(hexpand=True)
+        # the very top left of the screen, left of the logo: show the desktop, and click again to get the apps back
+        corner = Gtk.Button(tooltip_text="Show desktop")
+        corner.add_css_class("corner")
+        corner.update_property([Gtk.AccessibleProperty.LABEL], ["Show desktop"])
+        corner.connect("clicked", lambda _b: hypr.show_desktop())
+        left.append(corner)
         self.system_menu = SystemMenu()
         left.append(self.system_menu)
         self.names = Gtk.Box()
@@ -403,6 +410,7 @@ class Dock(Adw.Application):
         right.append(stop)
         self.hardware = Hardware()
         right.append(self.hardware)
+        right.append(UsageButton())  # Claude and OpenCode plan use, between the stats and Wi-Fi
         self.status = Status(stop)
         right.append(self.status)
         right.append(self._clock())

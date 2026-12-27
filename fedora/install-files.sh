@@ -41,6 +41,8 @@ app heap-theme theme HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers
 app heap-settings settings HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers HEAP_XKB_RULES=/usr/share/X11/xkb/rules/evdev.lst
 app heap-welcome welcome
 app heap-webapp webapp
+app heap-preview preview
+install -Dm644 "$src/apps/preview/org.heapos.Preview.desktop" "$root/usr/share/applications/org.heapos.Preview.desktop"
 install -m755 "$src/scripts/heap-adblock" "$root/usr/bin/heap-adblock"
 /bin/sh "$src/scripts/firefox-policies.sh" "$root"
 install -m644 "$src/modules/extras.json" "$share/extras.json"
@@ -78,6 +80,7 @@ alias_icon heap-store org.gnome.Software softwarecenter
 alias_icon org.heapos.Settings preferences-system org.gnome.Settings
 alias_icon firefox-devedition firefox-developer-edition firefox-nightly firefox
 alias_icon org.gnome.Ptyxis org.gnome.Terminal utilities-terminal
+alias_icon org.heapos.Preview org.gnome.eog org.gnome.Loupe image-viewer
 alias_icon code visual-studio-code com.visualstudio.code vscode
 alias_icon org.gnome.World.Iotas notes org.gnome.Notes
 alias_icon com.github.johnfactotum.Foliate books org.gnome.Books

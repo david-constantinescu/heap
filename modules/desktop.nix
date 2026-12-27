@@ -32,10 +32,12 @@ let
     runtimeInputs = [ pkgs.cliphist pkgs.fuzzel pkgs.wl-clipboard ];
     text = "cliphist list | fuzzel --dmenu --prompt 'Clipboard  ' | cliphist decode | wl-copy";
   };
+  # nwg-drawer lists what a search finds alphabetically; patched so the closest name comes first
+  drawer = pkgs.nwg-drawer.overrideAttrs (old: { patches = (old.patches or [ ]) ++ [ ./nwg-drawer-rank.patch ]; });
   # the grid of all apps (Super on its own), kept in memory so it opens at once
   apps = pkgs.writeShellApplication {
     name = "heap-apps";
-    runtimeInputs = [ pkgs.nwg-drawer pkgs.procps pkgs.coreutils ];
+    runtimeInputs = [ drawer pkgs.procps pkgs.coreutils ];
     text = ''
       # the copy in memory lists the apps it started with: start it again once they have changed
       state="''${XDG_RUNTIME_DIR:-/tmp}/heap-apps.seen"
@@ -60,7 +62,7 @@ let
   # Super on its own: the grid of apps, or closes what is open
   super = pkgs.writeShellApplication {
     name = "heap-super";
-    runtimeInputs = [ apps pkgs.nwg-drawer pkgs.glib pkgs.gnugrep pkgs.hyprland ];
+    runtimeInputs = [ apps drawer pkgs.glib pkgs.gnugrep pkgs.hyprland ];
     text = builtins.readFile ../scripts/super.sh;
   };
   # the bar at the top, its control center and the app switcher
@@ -91,6 +93,7 @@ let
     alias_icon org.heapos.Settings preferences-system org.gnome.Settings
     alias_icon firefox-devedition firefox-developer-edition firefox-nightly firefox
     alias_icon org.gnome.Ptyxis org.gnome.Terminal utilities-terminal
+    alias_icon org.heapos.Preview org.gnome.eog org.gnome.Loupe image-viewer
     alias_icon vscode visual-studio-code com.visualstudio.code code
     alias_icon org.gnome.World.Iotas notes org.gnome.Notes
     alias_icon com.github.johnfactotum.Foliate books org.gnome.Books
@@ -132,7 +135,7 @@ in {
     { settings."org/gnome/desktop/interface" = { icon-theme = "HeapOS"; clock-format = "12h"; cursor-size = lib.gvariant.mkInt32 18; }; }
     { settings."org/gtk/settings/file-chooser".clock-format = "12h"; }
     { settings."org/gtk/gtk4/settings/file-chooser".clock-format = "12h"; }
-    { settings."org/gnome/Ptyxis/Shortcuts".close-tab = "<ctrl>w"; }   # Ctrl+W closes a tab, as everywhere else
+    { settings."org/gnome/Ptyxis/Shortcuts".close-tab = "<ctrl><shift>w|<ctrl>w"; }   # both close a tab: Ctrl+W as everywhere else, and the terminal's own
   ];
 
   # Apple keyboards: F1 to F12 are ordinary keys, Fn gives brightness, volume and the rest.
@@ -170,6 +173,7 @@ in {
   services.gnome.gnome-keyring.enable = true;
   services.gnome.evolution-data-server.enable = true; # calendar, contacts, reminders
   services.gvfs.enable = true;
+  services.gnome.sushi.enable = true; # Space in Files previews the selected file
   services.printing.enable = true;
 
   # login screen; machines with heap.autoLogin go straight to the desktop once
@@ -230,8 +234,17 @@ in {
     argument = "${pkgs.writeText "flatpak-overrides" "[Context]\nfilesystems=xdg-config/gtk-3.0:ro;xdg-config/gtk-4.0:ro;\n"}";
   };
   systemd.user.tmpfiles.rules = [ "C %h/.config/heap/hyprland.lua 0644 - - - /etc/xdg/heap/hyprland-user.lua" ];
-  environment.systemPackages = [ power screenshot clipboard apps super dock icons pkgs.yaru-theme ] ++ (with pkgs; [
-    nwg-drawer gtk3 fuzzel mako swaybg swayosd hypridle
+  environment.systemPackages = [
+    ((import ../lib/pyapp.nix { inherit pkgs; } {
+      name = "heap-preview";
+      src = ../apps/preview;
+    }).overrideAttrs (old: {
+      installPhase = old.installPhase + ''
+        install -Dm644 ${../apps/preview/org.heapos.Preview.desktop} $out/share/applications/org.heapos.Preview.desktop
+      '';
+    }))
+  ] ++ [ power screenshot clipboard apps super dock icons pkgs.yaru-theme ] ++ (with pkgs; [
+    drawer gtk3 fuzzel mako swaybg swayosd hypridle
     brightnessctl playerctl hyprsunset hyprpicker wf-recorder networkmanagerapplet pavucontrol udiskie cliphist wl-clipboard
     libnotify xdg-user-dirs adw-gtk3 adwaita-icon-theme apple-cursor nixos-icons glib gsettings-desktop-schemas
   ]);

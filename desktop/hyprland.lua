@@ -112,10 +112,12 @@ hl.window_rule({ name = "no-app-maximize", match = { class = ".*" }, suppress_ev
 -- new windows fill the screen under the dock; all stay that size however many are open
 if options.open_full ~= false then
   hl.window_rule({
-    name = "open-full", match = { class = "negative:polkit-(gnome|mate)-authentication-agent-1", modal = false },
+    name = "open-full", -- not the password window, nor the preview Space opens in Files
+    match = { class = "negative:(polkit-(gnome|mate)-authentication-agent-1|org\\.gnome\\.NautilusPreviewer)", modal = false },
     size = "monitor_w monitor_h-32", move = "0 32",
   })
 end
+hl.window_rule({ name = "preview-window", match = { class = "org\\.gnome\\.NautilusPreviewer" }, center = true })
 hl.window_rule({ name = "password-window", match = { class = "polkit-(gnome|mate)-authentication-agent-1" }, center = true })
 
 local m = "SUPER"

@@ -160,6 +160,7 @@ gnome-weather
 gnome-sound-recorder
 snapshot
 nautilus
+sushi
 yaru-theme
 file-roller
 gnome-text-editor
