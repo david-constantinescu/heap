@@ -15,6 +15,8 @@ case $arch in amd64) triplet=x86_64-linux-gnu ;; arm64) triplet=aarch64-linux-gn
 git clone --depth 1 --branch v0.7.6 https://github.com/nwg-piotr/nwg-drawer /src
 cd /src
 git apply /tmp/nwg-drawer-rank.patch
+# its GTK bindings are generated from a newer GLib than Debian 13 has: the release before them builds
+GOTOOLCHAIN=auto go get github.com/diamondburned/gotk4/pkg@v0.3.1
 GOARCH=$arch CGO_ENABLED=1 CC=$triplet-gcc PKG_CONFIG=$triplet-pkg-config GOTOOLCHAIN=auto \
   go build -p 3 -o /out/bin/nwg-drawer .
 # its categories, style and icons, where the program looks for them
