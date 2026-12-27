@@ -1,0 +1,31 @@
+# The HeapOS Debian edition, in three stages: programs Debian does not package, the HeapOS system built on a
+# clean Debian root, and the ISO made from it. See build.sh.
+ARG RELEASE=trixie
+
+FROM docker.io/library/debian:${RELEASE} AS tools
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates curl git cargo rustc gcc libc6-dev make pkg-config libgtk-4-dev libseccomp-dev xz-utils
+# the login screen
+RUN git clone --depth 1 --branch 0.5.0 https://github.com/rharish101/ReGreet /src/regreet \
+ && cd /src/regreet && cargo build --release --locked -j 3 && install -Dm755 target/release/regreet /out/regreet
+# the GTK3 look that matches libadwaita (not in Debian)
+RUN mkdir -p /out/themes && curl -fsSL https://github.com/lassekongo83/adw-gtk3/releases/download/v6.5/adw-gtk3v6.5.tar.xz \
+      | tar -xJ -C /out/themes
+
+FROM ghcr.io/astral-sh/uv:latest AS uv
+
+FROM docker.io/library/debian:${RELEASE} AS system
+COPY debian/repos.sh debian/packages.txt debian/packages.sh /tmp/build/
+RUN --mount=type=cache,target=/var/cache/apt/archives /bin/bash /tmp/build/packages.sh
+COPY --from=tools /out/ /tmp/build/tools/
+COPY --from=uv /uv /uvx /usr/local/bin/
+# HeapOS's own files, kept apart so that changing them does not download everything again
+COPY . /tmp/heapos/
+RUN /bin/bash /tmp/heapos/debian/system.sh && rm -rf /tmp/heapos /tmp/build
+
+FROM docker.io/library/debian:${RELEASE} AS iso
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      squashfs-tools xorriso dosfstools mtools
+COPY --from=system / /rootfs
+COPY debian/make-iso.sh /make-iso.sh
+RUN /bin/sh /make-iso.sh /rootfs /out && rm -rf /rootfs

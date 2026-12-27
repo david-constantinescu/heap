@@ -1,0 +1,15 @@
+# The HeapOS Server edition on Debian: no desktop. Same shape as Containerfile. See build-server.sh.
+ARG RELEASE=trixie
+
+FROM docker.io/library/debian:${RELEASE} AS system
+COPY debian/repos.sh debian/server/packages.txt debian/packages-server.sh /tmp/build/
+RUN --mount=type=cache,target=/var/cache/apt/archives /bin/bash /tmp/build/packages-server.sh
+COPY . /tmp/heapos/
+RUN /bin/bash /tmp/heapos/debian/server-system.sh && rm -rf /tmp/heapos /tmp/build
+
+FROM docker.io/library/debian:${RELEASE} AS iso
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      squashfs-tools xorriso dosfstools mtools
+COPY --from=system / /rootfs
+COPY debian/make-iso.sh /make-iso.sh
+RUN /bin/sh /make-iso.sh /rootfs /out && rm -rf /rootfs

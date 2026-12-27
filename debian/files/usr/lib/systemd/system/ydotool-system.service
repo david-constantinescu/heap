@@ -1,0 +1,10 @@
+[Unit]
+Description=ydotool daemon (types for the HeapOS keyboard shortcuts)
+
+[Service]
+RuntimeDirectory=ydotoold
+ExecStart=/bin/sh -c 'exec /usr/bin/ydotoold --socket-path=/run/ydotoold/socket --socket-perm=0660 --socket-own=0:$(getent group ydotool | cut -d: -f3)'
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
