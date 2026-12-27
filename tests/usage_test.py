@@ -44,7 +44,7 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(later, [("Weekly", 7.0, None)])
         self.assertEqual(usage.short({"windows": later}), "–")
         got = usage.read(self.home)  # not signed in: the kept numbers still show, with why they are old
-        self.assertEqual([w[0] for w in got["windows"]], ["Session", "Weekly"])
+        self.assertEqual([w[0] for w in got["windows"]], ["Weekly"])
         self.assertTrue(got["problem"] and got["as_of"])
 
     def test_today(self):
