@@ -37,6 +37,14 @@ class UsageTest(unittest.TestCase):
         with self.assertRaises(usage.Problem):
             usage.claude(self.home, lambda *a: self.fail("must not ask"))
 
+    def test_last_reading_kept(self):
+        usage.remember(self.home, [("Session", 42.0, 500.0), ("Weekly", 7.0, None)], now=100)
+        self.assertEqual(usage.recall(self.home, now=200), ([("Session", 42.0, 500.0), ("Weekly", 7.0, None)], 100))
+        self.assertEqual(usage.recall(self.home, now=600)[0][0], ("Session", 0.0, None))
+        got = usage.read(self.home)  # not signed in: the kept numbers still show, with why they are old
+        self.assertEqual([w[0] for w in got["windows"]], ["Session", "Weekly"])
+        self.assertTrue(got["problem"] and got["as_of"])
+
     def test_today(self):
         now = 1800000000.0
         path = os.path.join(self.home, ".claude", "projects", "p", "s.jsonl")

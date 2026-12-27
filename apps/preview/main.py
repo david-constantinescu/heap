@@ -15,15 +15,15 @@ APP = "org.heapos.Preview"
 BUS = "org.gnome.NautilusPreviewer"
 POINT = 96 / 72  # a PDF point on screen at 100%
 THUMB = 112
-TOOLS = (("select", "edit-select-symbolic", "Select text"),
-         ("highlight", "format-text-underline-symbolic", "Highlight"),
+TOOLS = (("select", "heap-select-symbolic", "Select text"),
+         ("highlight", "heap-highlight-symbolic", "Highlight"),
          ("draw", "document-edit-symbolic", "Draw"),
-         ("line", "list-remove-symbolic", "Line"),
-         ("arrow", "go-next-symbolic", "Arrow"),
-         ("rectangle", "checkbox-symbolic", "Rectangle"),
-         ("oval", "radio-symbolic", "Oval"),
-         ("text", "insert-text-symbolic", "Text"),
-         ("crop", "image-crop-symbolic", "Crop"))
+         ("line", "heap-line-symbolic", "Line"),
+         ("arrow", "heap-arrow-symbolic", "Arrow"),
+         ("rectangle", "heap-rectangle-symbolic", "Rectangle"),
+         ("oval", "heap-oval-symbolic", "Oval"),
+         ("text", "heap-text-symbolic", "Text"),
+         ("crop", "heap-crop-symbolic", "Crop"))
 CSS = """
 .preview-canvas { background: alpha(@window_fg_color, 0.06); }
 .preview-page { box-shadow: 0 1px 6px alpha(black, 0.35); }
@@ -176,8 +176,11 @@ class Window(Adw.ApplicationWindow):
 
     # ------------------------------------------------------------ layout
     def build(self):
+        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons"))
         self.title_widget = Adw.WindowTitle()
         header = Adw.HeaderBar(title_widget=self.title_widget, decoration_layout="close:")
+        header.add_css_class("keep")  # HeapOS hides header bars that do not ask to stay
         self.sidebar_button = button("sidebar-show-symbolic", "Show or hide the sidebar", toggle=True)
         self.sidebar_button.connect("toggled", lambda b: self.split.set_show_sidebar(b.get_active()))
         header.pack_start(self.sidebar_button)
@@ -209,7 +212,7 @@ class Window(Adw.ApplicationWindow):
         zooming.append(button("zoom-out-symbolic", "Zoom out", lambda _b: self.set_zoom(self.scale_now() / 1.25)))
         zooming.append(button("zoom-in-symbolic", "Zoom in", lambda _b: self.set_zoom(self.scale_now() * 1.25)))
         header.pack_end(zooming)
-        header.pack_end(button("dialog-information-symbolic", "Show the inspector", lambda _b: self.inspect()))
+        header.pack_end(button("help-about-symbolic", "Show the inspector", lambda _b: self.inspect()))
 
         self.markup = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
         self.markup.add_css_class("preview-markup")

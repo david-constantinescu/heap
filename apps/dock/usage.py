@@ -185,17 +185,46 @@ def present(home):
             or os.path.exists(os.path.join(home, ".local", "share", "opencode", "opencode.db")))
 
 
+def last_path(home):
+    return os.path.join(home, ".cache", "heap", "usage.json")
+
+
+def remember(home, found, now=None):
+    try:
+        os.makedirs(os.path.dirname(last_path(home)), exist_ok=True)
+        with open(last_path(home), "w", encoding="utf-8") as handle:
+            json.dump({"at": now or time.time(), "windows": found}, handle)
+    except OSError:
+        pass  # only a convenience
+
+
+def recall(home, now=None):
+    """(windows, when they were read) from the last answer; a limit whose reset time has passed is empty again."""
+    now = now or time.time()
+    try:
+        with open(last_path(home), encoding="utf-8") as handle:
+            kept = json.load(handle)
+        return ([(name, 0.0, None) if reset and reset <= now else (name, used, reset)
+                 for name, used, reset in kept["windows"]], float(kept["at"]))
+    except (OSError, ValueError, KeyError, TypeError):
+        return [], None
+
+
 def read(home):
     """{"windows": the plan's limits, "problem": why there are none, "claude": tokens today, "opencode": tokens today}."""
-    out = {"windows": [], "problem": None}
+    out = {"windows": [], "problem": None, "as_of": None}
     try:
         out["windows"] = claude(home)
         if not out["windows"]:
             out["problem"] = "Claude sent no limits."
+        else:
+            remember(home, out["windows"])
     except Problem as problem:
         out["problem"] = str(problem)
     except Exception:  # an answer of a new shape must not stop the bar
         out["problem"] = "The answer could not be read."
+    if not out["windows"]:  # the sign-in runs out after some hours unused: keep showing what was last read
+        out["windows"], out["as_of"] = recall(home)
     for name, entries in (("claude", claude_entries), ("opencode", opencode_entries)):
         try:
             out[name] = today(entries, home)

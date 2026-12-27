@@ -1,6 +1,7 @@
 """The dock's Claude meter: the mark and the session's share in the bar, the rest one click away."""
 import os
 import threading
+import time
 
 from gi.repository import GLib, Gtk
 
@@ -52,7 +53,7 @@ def count(tokens):
 
 class UsageButton(Gtk.MenuButton):
     def __init__(self, home=None):
-        super().__init__(valign=Gtk.Align.CENTER, tooltip_text="Claude usage")
+        super().__init__(valign=Gtk.Align.CENTER)
         self.home = home or os.path.expanduser("~")
         self.add_css_class("usage")
         self.update_property([Gtk.AccessibleProperty.LABEL], ["Claude usage"])
@@ -106,7 +107,10 @@ class UsageButton(Gtk.MenuButton):
         for name, used, reset in result["windows"]:
             claude.append(meter(name, used, reset))
         if result["problem"]:
-            claude.append(label(result["problem"], "dim", wrap=True, max_width_chars=36))
+            text = result["problem"]
+            if result.get("as_of"):
+                text = "Last read %s. %s" % (time.strftime("%a %H:%M", time.localtime(result["as_of"])), text)
+            claude.append(label(text, "dim", wrap=True, max_width_chars=36))
         claude.append(count(result["claude"]))
         self.cards.append(claude)
         opencode = card("OpenCode")

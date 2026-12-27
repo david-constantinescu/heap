@@ -1,6 +1,6 @@
 diff -ru a/src/core/mainWindow.js b/src/core/mainWindow.js
---- a/src/core/mainWindow.js	2026-12-27 02:41:29.153868465 +0200
-+++ b/src/core/mainWindow.js	2026-12-27 02:41:29.371138450 +0200
+--- a/src/core/mainWindow.js	2026-10-12 22:54:23
++++ b/src/core/mainWindow.js	2026-12-27 12:33:42
 @@ -37,7 +37,7 @@
          GObject.registerClass({
              Template: 'resource:///org/gnome/NautilusPreviewer/ui/mainWindow.ui',
@@ -29,21 +29,33 @@ diff -ru a/src/core/mainWindow.js b/src/core/mainWindow.js
      }
  
      /** @param {GLib.Error} error */
-@@ -316,6 +308,10 @@
+@@ -315,6 +307,10 @@
+             this._file.get_basename() ??
              this._file.get_uri();
          this.set_title(title);
- 
++
 +        const kind = this.#fileInfo?.get_content_type();
 +        const app = kind ? Gio.AppInfo.get_default_for_type(kind, false) : null;
 +        this._open_button.set_label(app ? `Open with ${app.get_display_name()}` : 'Open');
-+
+ 
          this.#rendererSignals.set_target(this.#renderer);
  
-         if (isRendererReady(renderer)) {
 diff -ru a/src/ui/mainWindow.blp b/src/ui/mainWindow.blp
---- a/src/ui/mainWindow.blp	2026-12-27 02:41:29.155232026 +0200
-+++ b/src/ui/mainWindow.blp	2026-12-27 02:41:29.366234609 +0200
-@@ -18,8 +18,8 @@
+--- a/src/ui/mainWindow.blp	2026-10-12 22:54:23
++++ b/src/ui/mainWindow.blp	2026-12-27 12:33:42
+@@ -8,6 +8,11 @@
+     [top]
+     $Gjs_ShyBin {
+       child: Adw.HeaderBar titlebar {
++        // HeapOS hides header bars unless they ask to stay: this one is Quick Look's title bar
++        styles [
++          "keep",
++        ]
++
+         decoration-layout: bind $_getDecorationLayout() as <string>;
+ 
+         [start]
+@@ -18,8 +23,8 @@
          }
  
          [end]
