@@ -11,7 +11,7 @@ share=$root/usr/share/heapos
 rm -rf "$share/apps" "$share/wallpapers" "$share/source"
 mkdir -p "$share/apps" "$share/wallpapers" "$root/usr/bin" "$root/usr/share/applications" \
   "$root/usr/share/icons/hicolor/scalable/apps"
-cp -r "$src"/apps/{dock,installer,launcher,settings,store,theme,webapp,welcome} "$share/apps/"
+cp -r "$src"/apps/{dock,installer,launcher,preview,settings,store,theme,webapp,welcome} "$share/apps/"
 cp "$src"/assets/wallpapers/* "$share/wallpapers/"
 find "$share" -name __pycache__ -type d -prune -exec rm -rf {} +
 # the name people see (the ID stays fedora, which package sources go by)
@@ -27,6 +27,7 @@ mkdir -p "$share/installer" && cp "$src/installer/authorized_keys" "$share/insta
 app() { # command folder [environment...]
   local name=$1 folder=$2
   shift 2
+  [ -f "$share/apps/$folder/main.py" ] || { echo "$name: apps/$folder was not copied" >&2; exit 1; }
   { echo '#!/bin/sh'
     for assignment in "$@"; do echo "export $assignment"; done
     echo "exec /usr/bin/python3 /usr/share/heapos/apps/$folder/main.py \"\$@\""
@@ -107,6 +108,10 @@ install -m755 "$src/fedora/scripts/ctf-extras.sh" "$root/usr/bin/heap-ctf-extras
   > "$root/usr/bin/heap-install"
 sed -i '1i #!/bin/bash' "$root/usr/bin/heap-install"
 chmod 755 "$root/usr/bin/heap-install"
+
+# HeapOS starts this password window itself (heap-polkit.service): started a second time at sign-in, one fails
+agent=$root/etc/xdg/autostart/polkit-mate-authentication-agent-1.desktop
+if [ -f "$agent" ] && ! grep -q '^Hidden=true' "$agent"; then echo 'Hidden=true' >> "$agent"; fi
 
 install -Dm644 "$src/desktop/mako.conf" "$root/etc/xdg/mako/config"
 for conf in hyprland.lua hypridle.conf hyprlock.conf; do

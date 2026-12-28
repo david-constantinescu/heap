@@ -30,6 +30,8 @@ systemd-resolved
 systemd-timesyncd
 libpam-systemd
 network-manager
+# the computer's own name resolves, so sudo does not complain about it
+libnss-myhostname
 wpasupplicant
 iw
 rfkill
