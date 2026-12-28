@@ -211,7 +211,10 @@ disk_filter='
       | del(.installer, .busy, .readonly, .heap))
 '
 
-read_table() { command -v sfdisk >/dev/null 2>&1 && sfdisk -J "$1" 2>/dev/null; }
+read_table() {
+  command -v sfdisk >/dev/null 2>&1 || { say "ERROR The tool that reads partition tables (sfdisk) is missing." >&2; return 1; }
+  sfdisk -J "$1" 2>/dev/null
+}
 
 min_bytes() { if [ "$config" = heap-server ]; then echo 16000000000; else echo 30000000000; fi; }
 
