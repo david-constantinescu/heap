@@ -1,0 +1,8 @@
+#!/bin/sh
+# Puts HeapOS Lite on this computer. The tools it needs are added from the stick first, then the
+# installer proper runs (it is bash, which the stick does not install by itself).
+[ "$(id -u)" = 0 ] || exec doas heap-install "$@"
+[ -e /etc/heap-live ] || { echo "This computer is already installed: run the installer from the HeapOS stick."; exit 1; }
+# shellcheck disable=SC2046
+apk add -q --no-progress $(grep -v '^#' /etc/heap/packages-install) || { echo "The installer's tools could not be added."; exit 1; }
+exec bash /usr/libexec/heapos/heap-install.sh "$@"

@@ -16,6 +16,8 @@ configure_system() {
   mount --rbind /sys "$mnt/sys" && mount --make-rslave "$mnt/sys"
   mount -t proc proc "$mnt/proc"
   mount -t tmpfs tmpfs "$mnt/run"
+  # the search for other systems (os-prober) reads what udev knows about the drives
+  mkdir -p "$mnt/run/udev" && mount --bind /run/udev "$mnt/run/udev"
 
   { echo "UUID=$root_uuid / btrfs subvol=root,compress=zstd:1,noatime 0 0"
     echo "UUID=$root_uuid /home btrfs subvol=home,compress=zstd:1,noatime 0 0"

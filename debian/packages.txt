@@ -23,6 +23,7 @@ cryptsetup
 systemd-cryptsetup
 dosfstools
 e2fsprogs
+ntfs-3g
 parted
 gdisk
 apparmor
