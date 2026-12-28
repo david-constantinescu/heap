@@ -1051,6 +1051,14 @@ install_system() {
   { mountpoint -q "$mnt" && mountpoint -q "$mnt/boot"; } || die "The drive was not prepared correctly."
 
   step 5 "Installing HeapOS"
+  # Beside other systems, the start-up menu's search for them runs inside the new system and needs what udev
+  # knows about the drives. /run has to be a mount of its own already, or starting that system covers it.
+  if [ "$disk_mode" != whole ] && [ -d /run/udev ]; then
+    mkdir -p "$mnt/run"
+    mount -t tmpfs -o mode=755 tmpfs "$mnt/run"
+    mkdir -p "$mnt/run/udev"
+    mount --bind /run/udev "$mnt/run/udev"
+  fi
   nixos-install --root "$mnt" --flake "$work#$config" --no-root-passwd --no-channel-copy </dev/null
 
   step 6 "Setting up your account"
