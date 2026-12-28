@@ -1,6 +1,6 @@
 # HeapOS
 
-A free Linux distribution with a macOS-like desktop and a server that manages itself, on NixOS or Fedora, plus a Lite edition on Alpine for old computers.
+A free Linux distribution with a macOS-like desktop and a server that manages itself, on NixOS, Fedora or Debian, plus a Lite edition on Alpine for old computers.
 
 **[Website](https://os.soft-hoarders.com)** · **[Download](https://os.soft-hoarders.com/download)** · **[Documentation](https://os.soft-hoarders.com/docs)** · **[Guides](https://os.soft-hoarders.com/guides)**
 
@@ -19,8 +19,10 @@ A free Linux distribution with a macOS-like desktop and a server that manages it
 | --- | --- |
 | NixOS desktop | [heapos-nix-desktop](https://github.com/david-constantinescu/heapos-nix-desktop) |
 | Fedora desktop | [heapos-fedora-desktop](https://github.com/david-constantinescu/heapos-fedora-desktop) |
+| Debian desktop | [heapos-debian-desktop](https://github.com/david-constantinescu/heapos-debian-desktop) |
 | NixOS server | [heapos-nix-server](https://github.com/david-constantinescu/heapos-nix-server) |
 | Fedora server | [heapos-fedora-server](https://github.com/david-constantinescu/heapos-fedora-server) |
+| Debian server | [heapos-debian-server](https://github.com/david-constantinescu/heapos-debian-server) |
 | Lite, for old computers | [`lite/`](lite) in this repository |
 
 HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer can erase a disk, use its free space beside another system, or replace one partition. Back up first: installing beside another system is new and has had less testing.

@@ -1,6 +1,6 @@
 # HeapOS
 
-> HeapOS is a free Linux distribution: a macOS-like Hyprland desktop and a server that manages itself, on NixOS or Fedora, plus a Lite edition on Alpine for old computers.
+> HeapOS is a free Linux distribution: a macOS-like Hyprland desktop and a server that manages itself, on NixOS, Fedora or Debian, plus a Lite edition on Alpine for old computers.
 
 The published images are early releases. HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer erases the disk you choose.
 
