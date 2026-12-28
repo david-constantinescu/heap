@@ -247,7 +247,22 @@ in {
     mode = "0644";
     argument = "${pkgs.writeText "flatpak-overrides" "[Context]\nfilesystems=xdg-config/gtk-3.0:ro;xdg-config/gtk-4.0:ro;\n"}";
   };
-  systemd.user.tmpfiles.rules = [ "C %h/.config/heap/hyprland.lua 0644 - - - /etc/xdg/heap/hyprland-user.lua" ];
+  # Not a tmpfiles C rule: that copied the /etc link itself, leaving a read-only file in the home
+  systemd.user.services.heap-user-config = {
+    description = "Starter file for personal desktop settings";
+    wantedBy = [ "default.target" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      file="$HOME/.config/heap/hyprland.lua"
+      # computers set up before 0.3 have a link into the read-only store: replace it (not your own links)
+      if [ -L "$file" ]; then
+        case "$(readlink -f "$file")" in /nix/store/*-hyprland-user.lua) rm "$file" ;; esac
+      fi
+      if [ ! -e "$file" ] && [ ! -L "$file" ]; then
+        install -D -m 0644 /etc/xdg/heap/hyprland-user.lua "$file"
+      fi
+    '';
+  };
   environment.systemPackages = [
     ((import ../lib/pyapp.nix { inherit pkgs; } {
       name = "heap-preview";
