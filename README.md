@@ -75,9 +75,10 @@ HeapOS has been installed in full on real hardware, but not on every kind of com
 2. Boot the computer from it (on a Mac, hold Option). UEFI only, Secure Boot off.
 3. HeapOS starts from the stick with the installer open. "Try HeapOS first" lets you check Wi-Fi,
    sound and screen. The installer asks for language, network, drive and your account. On the drive you pick it can erase
-   everything, install alongside in unused space, or replace one partition; other systems stay in the start-up menu.
-   Shrinking a partition to make room is not offered: do that first, for example in Windows Disk Management.
-   It needs an internet connection.
+   everything, install alongside in unused space, replace one partition, or make a partition smaller and install
+   in the room that makes; other systems stay in the start-up menu. Making room works on Windows (NTFS), ext4 and
+   btrfs partitions. It cannot on encrypted ones (BitLocker, LUKS), LVM, XFS or macOS: shrink those from their own
+   system first. Back up before installing beside another system.
 
 A text installer is on Ctrl+Alt+F2: `heap-install`.
 
