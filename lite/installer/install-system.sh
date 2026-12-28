@@ -171,6 +171,10 @@ configure_system() {
   fi
   awk -F: -v u="$username" '$1 == u && substr($2, 1, 1) == "$" { ok = 1 } END { exit !ok }' "$mnt/etc/shadow" ||
     die "The password for $username could not be set."
+  # Alpine's root has no password at all, which is right for the stick and wrong for an installed system:
+  # it is locked, and administering goes through doas with the account's own password
+  in_target passwd -l root >/dev/null 2>&1 || die "The root account could not be locked."
+  awk -F: '$2 == "" { open = 1 } END { exit open }' "$mnt/etc/shadow" || die "An account was left without a password."
   mkdir -p "$mnt/etc/doas.d"
   printf 'permit persist :wheel\npermit nopass :wheel cmd heap-helper\n' > "$mnt/etc/doas.d/heap.conf"
   # the password on the first console, or straight to the desktop when that was asked for
