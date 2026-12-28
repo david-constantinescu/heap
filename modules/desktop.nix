@@ -87,6 +87,9 @@ let
       for other in "$@"; do
         found=$(find -L ${pkgs.yaru-theme}/share/icons/Yaru* -path '*apps*' -name "$other.svg" -print -quit || true)
         if [ -n "$found" ]; then cp -L "$found" "$theme/apps/$name.svg"; return 0; fi
+        # some pictures (the image viewer's) exist only as PNG
+        found=$(find -L ${pkgs.yaru-theme}/share/icons/Yaru* -path '*256x256/apps*' -name "$other.png" -print -quit || true)
+        if [ -n "$found" ]; then cp -L "$found" "$theme/apps/$name.png"; return 0; fi
       done
     }
     alias_icon heap-store org.gnome.Software softwarecenter
