@@ -142,6 +142,7 @@ install_boot() {
   # EFI/debian, and also EFI/BOOT, where Macs and most computers look by themselves
   in_target grub-install --target="$target" --efi-directory=/boot/efi --bootloader-id=debian --force-extra-removable --no-nvram >/dev/null 2>&1 ||
     die "The start-up files could not be written."
+  add_other_starts
   in_target update-grub >/dev/null 2>&1 || die "The start-up menu could not be written."
   grep -q "initrd.img-$kver" "$mnt/boot/grub/grub.cfg" || die "The start-up entry could not be written."
   in_target efibootmgr -q -c -d "$disk" -p "${esp##*[!0-9]}" -l "\\EFI\\debian\\shim$efi.efi" -L HeapOS >/dev/null 2>&1 || true

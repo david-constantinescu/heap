@@ -201,6 +201,7 @@ install_boot() {
   else
     in_target grub-install --target=i386-pc "$disk" >/dev/null 2>&1 || die "The start-up files could not be written."
   fi
+  add_other_starts
   in_target grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || die "The start-up menu could not be written."
   grep -q "vmlinuz-lts" "$mnt/boot/grub/grub.cfg" || die "The start-up entry could not be written."
 }

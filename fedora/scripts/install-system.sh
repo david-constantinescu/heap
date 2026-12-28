@@ -207,6 +207,7 @@ install_boot() {
   rm -rf "$mnt"/boot/loader/entries/* "$mnt"/boot/initramfs-* "$mnt"/boot/vmlinuz-*
   in_target kernel-install add "$kver" "/usr/lib/modules/$kver/vmlinuz"
   ls "$mnt"/boot/loader/entries/*.conf >/dev/null 2>&1 || die "The start-up entry could not be written."
+  add_other_starts
   in_target grub2-mkconfig -o /boot/grub2/grub.cfg >/dev/null 2>&1
   printf 'search --no-floppy --fs-uuid --set=dev %s\nset prefix=($dev)/grub2\nexport $dev\nconfigfile $prefix/grub.cfg\n' \
     "$(blkid -s UUID -o value "$boot_part")" > "$mnt/boot/efi/EFI/fedora/grub.cfg"

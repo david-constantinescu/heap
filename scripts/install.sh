@@ -876,8 +876,48 @@ confirm_erase() {
 # Beside other systems: HeapOS gets its own start-up partition, and a menu that lists the others.
 new_uuid() { cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen | tr 'A-F' 'a-f'; }
 
+# The system finder GRUB uses misses some Linux systems (on Alpine, any that lives in a btrfs folder, as
+# Debian and Fedora do), so the menu also hands over to each other system's own start-up program.
+other_starts() {
+  local dev type uuid parent dir name file tmp arch
+  case "$(uname -m)" in x86_64) arch=x64 ;; aarch64) arch=aa64 ;; *) arch=ia32 ;; esac
+  tmp=$(mktemp -d /tmp/heap-esp.XXXXXX) || return 0
+  while read -r dev type uuid; do
+    [ "$type" = c12a7328-f81f-11d2-ba4b-00a0c93ec93b ] && [ -n "$uuid" ] && [ "$dev" != "${esp:-}" ] || continue
+    parent=$(lsblk -dnpo PKNAME "$dev" 2>/dev/null | head -1)
+    # not the installer's own USB stick
+    [ "$parent" = "$disk" ] || [ "$(lsblk -dno TRAN "$parent" 2>/dev/null)" != usb ] || continue
+    mount -o ro "$dev" "$tmp" 2>/dev/null || continue
+    for dir in "$tmp"/EFI/*/; do
+      name=$(basename "$dir")
+      case "$name" in *[!A-Za-z0-9._\ -]*|[Mm][Ii][Cc][Rr][Oo][Ss][Oo][Ff][Tt]) continue ;; esac
+      # EFI/BOOT is a copy of another entry, unless it is all there is
+      case "$name" in [Bb][Oo][Oo][Tt]) [ "$(ls "$tmp/EFI" | wc -l)" -eq 1 ] || continue ;; esac
+      for file in "shim$arch.efi" "grub$arch.efi" "systemd-boot$arch.efi" "boot$arch.efi"; do
+        [ -f "$dir$file" ] || continue
+        printf "menuentry 'Other system: %s' --class os {\n  insmod part_gpt\n  insmod fat\n  insmod chain\n  search --no-floppy --fs-uuid --set=root %s\n  chainloader \"/EFI/%s/%s\"\n}\n" \
+          "$name" "$uuid" "$name" "$file"
+        break
+      done
+    done
+    umount "$tmp" 2>/dev/null || true
+  done < <(lsblk -rpno NAME,PARTTYPE,UUID 2>/dev/null)
+  rmdir "$tmp" 2>/dev/null || true
+}
+
+add_other_starts() {
+  local entries
+  [ "$disk_mode" != whole ] && [ -d "${HEAP_EFI:-/sys/firmware/efi}" ] || return 0
+  entries=$(other_starts)
+  [ -n "$entries" ] || return 0
+  mkdir -p "$mnt/etc/grub.d"
+  { printf '#!/bin/sh\nexec tail -n +3 "$0"\n'; printf '%s\n' "$entries"; } > "$mnt/etc/grub.d/41_heap_other"
+  chmod 755 "$mnt/etc/grub.d/41_heap_other"
+}
+
 alongside_module() {
-  local mounts="" name
+  local mounts="" name others
+  others=$(other_starts)
   for name in root:/ home:/home nix:/nix; do
     mounts+="  fileSystems.\"${name#*:}\" = { device = \"/dev/disk/by-uuid/$root_uuid\"; fsType = \"btrfs\"; options = [ \"subvol=${name%:*}\" \"compress=zstd\" \"noatime\" ]; };"$'\n'
   done
@@ -891,6 +931,7 @@ $([ "$encrypt" != true ] || printf '  boot.initrd.luks.devices.heaproot = { devi
   boot.loader.systemd-boot.enable = lib.mkForce false;
   boot.loader.grub = { enable = true; efiSupport = true; device = "nodev"; useOSProber = true; configurationLimit = 10; };
   boot.loader.timeout = lib.mkForce 8;
+$([ -z "$others" ] || printf "  boot.loader.grub.extraEntries = ''\n%s\n'';" "$others")
 }
 EOF
 }
