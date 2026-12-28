@@ -80,7 +80,9 @@ alias_icon() {
   shift
   for other in "$@"; do
     found=$(find -L "$root"/usr/share/icons/Yaru* -path '*apps*' -name "$other.svg" -print -quit 2>/dev/null || true)
-    if [ -n "$found" ]; then cp -L "$found" "$theme/apps/$name.svg"; return 0; fi
+    # some exist only as pictures: take the large one
+    [ -n "$found" ] || found=$(find -L "$root"/usr/share/icons/Yaru* -path '*/256x256/apps/*' -name "$other.png" -print -quit 2>/dev/null || true)
+    if [ -n "$found" ]; then cp -L "$found" "$theme/apps/$name.${found##*.}"; return 0; fi
   done
 }
 alias_icon heap-store org.gnome.Software softwarecenter

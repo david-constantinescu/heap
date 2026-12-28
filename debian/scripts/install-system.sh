@@ -88,6 +88,7 @@ configure_system() {
     # shellcheck disable=SC2046
     take_out $(jq -r '.[] | if . == "snapshot" then "gnome-snapshot" else . end' "$mnt/usr/share/heapos/extras.json") ||
       echo "Some everyday apps could not be removed; the Store can remove them."
+    in_target /usr/libexec/heapos/names || true # or their renamed menu entries stay behind
   fi
 
   if [ "$nonfree" != true ]; then
